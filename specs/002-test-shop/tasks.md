@@ -115,7 +115,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T11 — Whole-shop check
 
-- [ ] **Requirements:** REQ-SHOP-003, -008, -013, NFR-SHOP-003, NFR-SHOP-005
+- [x] **Requirements:** REQ-SHOP-003, -008, -013, NFR-SHOP-003, NFR-SHOP-005
 - **Depends on:** T6, T8, T10
 - **Work:** root `app/page.tsx` linking all strategies; `pnpm start` brings up all three processes; README section on
   running the shop; a TTFB/total-time table for every strategy at 0 and 300 ms recorded in the PR description.
