@@ -54,7 +54,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 
 ## T5 — LICENSE and README
 
-- [ ] **Requirements:** REQ-REPO-020, REQ-REPO-021, REQ-REPO-003
+- [x] **Requirements:** REQ-REPO-020, REQ-REPO-021, REQ-REPO-003
 - **Depends on:** T4
 - **Work:** MIT `LICENSE`; replace the stub `README.md` (UTF-8) with a description, prerequisites (Node 26.14.0, pnpm)
   and the setup and gate commands.
@@ -63,7 +63,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 
 ## T6 — Close the feature
 
-- [ ] **Requirements:** constitution §5.5
+- [x] **Requirements:** constitution §5.5
 - **Depends on:** T5
 - **Work:** collect `ponytail:` markers (`ponytail-debt` skill if available, else `grep -rn "ponytail:"`), fill
   "Known shortcuts" below; tick all checkboxes; mark the PR ready for review.
@@ -72,4 +72,6 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 
 ## Known shortcuts
 
-_Filled in T6._
+No `ponytail:` / `shortcut:` markers in code (scan on 2026-12-04; the only hit is the convention itself in `specs/constitution.md`).
+
+Deferred verification (not a code shortcut): ADR-003 assumes Node type stripping works for workspace packages linked by pnpm — verify in feature 003.
