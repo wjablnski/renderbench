@@ -30,6 +30,31 @@ pnpm install
 | `pnpm test`      | Run all unit tests (Vitest)                 |
 | `pnpm build`     | Build all packages that have a build step   |
 
+## Test shop
+
+The system under test is a small shop rendered with six strategies from the same components
+([spec](specs/002-test-shop/requirements.md)):
+
+```sh
+pnpm build   # builds both shops; the mock API runs in-process to prerender pages
+pnpm start   # mock API :4000, test shop :3000, PPR shop :3001
+```
+
+| Strategy      | URL                                 |
+| ------------- | ----------------------------------- |
+| CSR           | http://localhost:3000/csr           |
+| SSR           | http://localhost:3000/ssr           |
+| SSG           | http://localhost:3000/ssg           |
+| ISR           | http://localhost:3000/isr           |
+| RSC streaming | http://localhost:3000/rsc-streaming |
+| PPR           | http://localhost:3001/ppr           |
+
+Set the mock API's response latency (applies to every data request, no jitter):
+
+```sh
+curl -X PUT -d '{"latencyMs":300}' http://localhost:4000/__control
+```
+
 ## License
 
 [MIT](LICENSE)
