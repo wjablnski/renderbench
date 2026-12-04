@@ -1,17 +1,17 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "tasks": {
-    "transit": {
-      "dependsOn": ["^transit"]
-    },
-    "typecheck": {
-      "dependsOn": ["transit"]
-    },
-    "test": {
-      "dependsOn": ["transit"]
-    },
-    "build": {
-      "dependsOn": ["^build"]
-    }
-  }
+	"$schema": "https://turborepo.com/schema.json",
+	"tasks": {
+		"transit": {
+			"dependsOn": ["^transit"]
+		},
+		"typecheck": {
+			"dependsOn": ["transit"]
+		},
+		"test": {
+			"dependsOn": ["transit"]
+		},
+		"build": {
+			"dependsOn": ["^build"]
+		}
+	}
 }
