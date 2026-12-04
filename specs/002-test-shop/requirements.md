@@ -33,13 +33,13 @@ Every measured page needs two kinds of data, so that strategies which split a pa
 
 - **REQ-API-001** WHEN it receives `GET /products?page=<n>` THE SYSTEM SHALL return the catalog data of page `n` (24 products per page) together with the page number, page count and total product count.
 - **REQ-API-002** WHEN it receives `GET /products/<id>` THE SYSTEM SHALL return the catalog data of that product.
-- **REQ-API-003** WHEN it receives `GET /offers?ids=<id,…>` THE SYSTEM SHALL return the offer data (price, stock) for each requested product.
+- **REQ-API-003** WHEN it receives `GET /offers?ids=<id,…>` or `GET /offers?page=<n>` THE SYSTEM SHALL return the offer data (price, stock) for each requested product or for the products on list page `n`.
 - **REQ-API-004** WHEN a request names an unknown product or a page out of range THE SYSTEM SHALL respond `404`; WHEN a query parameter is malformed THE SYSTEM SHALL respond `400` with an error message.
 - **REQ-API-005** THE SYSTEM SHALL serve exactly 100 products generated from a fixed seed, so that every start produces byte-identical responses.
 - **REQ-API-006** WHEN it receives `PUT /__control` with a JSON body `{ "latencyMs": <integer 0–10000> }` THE SYSTEM SHALL use that latency for all subsequent data requests and respond with the new setting; WHEN the body is invalid THE SYSTEM SHALL respond `400` and keep the previous setting.
 - **REQ-API-007** WHEN it receives `GET /__control` THE SYSTEM SHALL return the current latency setting.
 - **REQ-API-008** WHEN it receives a data request (REQ-API-001 to -003) THE SYSTEM SHALL delay the response by exactly the current latency, with no random variation. Control requests are not delayed.
-- **REQ-API-009** THE SYSTEM SHALL start with a latency of 0 ms unless a start-up setting overrides it.
+- **REQ-API-009** THE SYSTEM SHALL start with a latency of 0 ms.
 - **REQ-API-010** THE SYSTEM SHALL allow cross-origin `GET` requests to data endpoints, so that the CSR pages can call it from the browser.
 
 ### Test shop (`apps/test-shop`)
