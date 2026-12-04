@@ -25,7 +25,7 @@ No product code is written here; `packages/core` exists only as an empty, tested
 - **REQ-REPO-012** WHEN a developer runs `pnpm typecheck` THE SYSTEM SHALL typecheck every workspace package in TypeScript strict mode and exit non-zero on any error.
 - **REQ-REPO-013** WHEN a developer runs `pnpm test` THE SYSTEM SHALL run every workspace package's Vitest suite and exit non-zero on any failure.
 - **REQ-REPO-014** WHEN a developer runs `pnpm build` THE SYSTEM SHALL build every workspace package that has a build step.
-- **REQ-REPO-015** WHEN a gate runs and the inputs of a package have not changed since its last successful run THE SYSTEM SHALL reuse the cached result (Turborepo cache).
+- **REQ-REPO-015** WHEN typecheck, test or build runs and the inputs of a package have not changed since its last successful run THE SYSTEM SHALL reuse the cached result (Turborepo cache).
 
 ### Continuous integration
 
@@ -41,7 +41,7 @@ No product code is written here; `packages/core` exists only as an empty, tested
 ## Non-functional requirements
 
 - **NFR-REPO-001** Every dependency SHALL be pinned to an exact version (no `^`/`~` ranges); `pnpm-lock.yaml` SHALL be committed.
-- **NFR-REPO-002** The Node.js version SHALL be declared once in the repository and the pnpm version SHALL be declared via the `packageManager` field (Corepack).
+- **NFR-REPO-002** The Node.js version SHALL be declared once in the repository and the pnpm version SHALL be declared via the `packageManager` field.
 - **NFR-REPO-003** All workspace packages SHALL share one strict TypeScript base configuration; no package may weaken `strict`.
 - **NFR-REPO-004** Tool choices SHALL be the latest stable versions available at implementation time; TypeScript 7 SHALL be used only if Biome, Vitest, Next.js and Turborepo work with it (verified in design), otherwise the latest supported TypeScript.
 - **NFR-REPO-005** CI on a cache-cold run of this feature SHALL finish in under 5 minutes.
