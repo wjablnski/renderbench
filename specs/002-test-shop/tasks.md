@@ -74,7 +74,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T7 — RSC streaming routes and loading states
 
-- [ ] **Requirements:** REQ-SHOP-002 (RSC streaming), -003
+- [x] **Requirements:** REQ-SHOP-002 (RSC streaming), -003
 - **Depends on:** T5
 - **Work:** `LoadingState` skeletons sized like the loaded content; async catalog/offer components in `<Suspense>`;
   `app/rsc-streaming/**`.

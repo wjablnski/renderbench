@@ -123,3 +123,37 @@
 	background: #1d1d1f;
 	color: #fff;
 }
+
+.skeleton {
+	display: block;
+	background: #ececec;
+	border-radius: 0.25rem;
+}
+
+.imageSkeleton {
+	aspect-ratio: 1;
+	width: 100%;
+	border-radius: 0.5rem;
+}
+
+.lineSkeleton {
+	height: 1.5rem;
+	width: 70%;
+}
+
+.priceSkeleton {
+	display: inline-block;
+	height: 1.25rem;
+	width: 4.5rem;
+}
+
+.titleSkeleton {
+	height: 2.25rem;
+	width: 60%;
+	margin-bottom: 1rem;
+}
+
+.textSkeleton {
+	height: 4.5rem;
+	width: 100%;
+}
