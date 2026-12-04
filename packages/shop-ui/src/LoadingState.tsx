@@ -16,6 +16,7 @@ export function OfferSkeleton() {
 	);
 }
 
+// ponytail: always 24 placeholders, so the last list page (4 products) shifts layout when loaded; size it from the page number if that page is ever measured.
 export function GridSkeleton() {
 	return (
 		<div role="status" aria-label="Loading products">

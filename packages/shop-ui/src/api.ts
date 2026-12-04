@@ -17,6 +17,7 @@ function baseUrl(): string {
 	return configured ?? DEFAULT_API_URL;
 }
 
+// ponytail: an unknown id becomes an error page (500) in request-time strategies, while prerendered ones return 404; map API 404s to notFound() if unknown ids ever matter.
 async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
 	const url = baseUrl() + path;
 	let res: Response;

@@ -126,7 +126,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T12 — Close the feature
 
-- [ ] **Requirements:** constitution §5.5
+- [x] **Requirements:** constitution §5.5
 - **Depends on:** T11
 - **Work:** collect shortcut markers (`ponytail-debt`), fill "Known shortcuts", tick all boxes, mark the PR ready.
 - **Done when:** CI is green and this file is complete.
@@ -134,4 +134,20 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## Known shortcuts
 
-_Filled in T12._
+Collected with `ponytail-debt` on 2026-12-04:
+
+- `packages/shop-ui/src/LoadingState.tsx:19` — the grid skeleton always has 24 placeholders, so the last list page
+  (4 products) shifts layout when loaded. **Ceiling:** only page 5 is affected. **Upgrade:** size the skeleton from the
+  page number if that page is ever measured.
+- `packages/shop-ui/src/api.ts:20` — an unknown product id becomes an error page (500) in request-time strategies,
+  while prerendered ones return 404. **Ceiling:** unknown ids are never measured. **Upgrade:** map API 404s to
+  `notFound()` if they ever matter.
+- `apps/test-shop-ppr/app/layout.tsx:5` — layout, error and cart pages are copies of `apps/test-shop`.
+  **Ceiling:** three small files kept identical by hand. **Upgrade:** move them into shop-ui if they start to diverge.
+
+Deferred to 003 (not code shortcuts):
+
+- The cross-strategy "identical visible content" check (REQ-SHOP-003) was run manually through Chrome DevTools Protocol
+  (all 6 strategies pixel-identical for list page 1, list page 2 and product 1); it becomes a Playwright test in 003.
+- PPR's dynamic part showed ~40 ms more server time than RSC streaming at 0 ms latency on the Windows host; re-check in
+  the Linux container before interpreting it.
