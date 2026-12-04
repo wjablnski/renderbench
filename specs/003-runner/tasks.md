@@ -15,7 +15,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T2 — Runner package, `defineExperiment` and the plan
 
-- [ ] **Requirements:** REQ-CFG-001, -003, REQ-RUN-001, -002, NFR-RUN-002
+- [x] **Requirements:** REQ-CFG-001, -003, REQ-RUN-001, -002, NFR-RUN-002
 - **Depends on:** T1
 - **Work:** `packages/runner` (`@renderbench/runner`) with `defineExperiment`, `plan(config, seed)` (cartesian product,
   per-round Fisher–Yates with `mulberry32(seed + r)`, warm-ups first) and seed generation.
