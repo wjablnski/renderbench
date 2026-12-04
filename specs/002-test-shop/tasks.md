@@ -64,7 +64,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T6 — SSG and ISR routes
 
-- [ ] **Requirements:** REQ-SHOP-002 (SSG, ISR), -004, -005
+- [x] **Requirements:** REQ-SHOP-002 (SSG, ISR), -004, -005
 - **Depends on:** T5
 - **Work:** `app/ssg/**` and `app/isr/**` (3 route files each) per the strategy table.
 - **Done when:** build output marks all `/ssg` and `/isr` pages as prerendered (5 list + 100 product pages each).
