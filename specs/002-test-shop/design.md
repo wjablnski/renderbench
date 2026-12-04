@@ -104,7 +104,7 @@ uses `preload` (the LCP candidate). Same in every strategy.
 - `pnpm start` runs `turbo run start` (persistent, uncached): mock API on 4000, `next start -p 3000` and `-p 3001`.
 - `turbo.json`: `build` gains `outputs: [".next/**", "!.next/cache/**"]` and `dependsOn: ["^build", "transit"]`, so a
   change in mock-api data or shop-ui invalidates the cached shop builds; new task `start` (`persistent`, `cache: false`).
-- Next.js app `tsconfig.json` files override `module: "esnext"`, `moduleResolution: "bundler"`, `jsx`, and the Next
+- Next.js app and shop-ui `tsconfig.json` files (always consumed by a bundler; `next/*` has no `exports` map for `nodenext`) override `module: "esnext"`, `moduleResolution: "bundler"`, `jsx`, and the Next
   plugin, as Next.js requires; `strict` is inherited. App `typecheck` = `next typegen && tsc --noEmit`.
 - `next.config.ts`: `transpilePackages: ["@renderbench/shop-ui"]`, `images: { unoptimized: true }`; build B adds
   `cacheComponents: true, partialPrefetching: true`. Nothing else differs between the two configs.

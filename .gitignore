@@ -6,3 +6,6 @@ coverage/
 *.tsbuildinfo
 .env*
 !.env.example
+
+# Next.js
+next-env.d.ts

@@ -27,7 +27,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T3 — Tracer bullet: shop-ui skeleton and the SSR product page
 
-- [ ] **Requirements:** REQ-SHOP-001 (partial), -002 (SSR), -011, -012, -013, NFR-SHOP-002, -004
+- [x] **Requirements:** REQ-SHOP-001 (partial), -002 (SSR), -011, -012, -013, NFR-SHOP-002, -004
 - **Depends on:** T2
 - **Work:** `packages/shop-ui` with `ShopLayout`, `ProductDetails`, `OfferView`, `ErrorState`, a CSS Module and
   `api.ts` (+ unit test for the error message); `apps/test-shop` with `next.config.ts`, tsconfig, `app/layout.tsx`,
