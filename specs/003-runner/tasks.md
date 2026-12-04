@@ -25,7 +25,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T3 — Docker environment
 
-- [ ] **Requirements:** REQ-ENV-001, -003, -004, -005
+- [x] **Requirements:** REQ-ENV-001, -003, -004, -005
 - **Depends on:** —
 - **Work:** `Dockerfile` (targets `base`, `mock-api`, `shop` with `ARG APP`, `runner`), `.dockerignore`,
   `docker-compose.yml` (CPU sets, memory limits, healthchecks, `ipc: host`, `init: true`, runner profile, `./results`

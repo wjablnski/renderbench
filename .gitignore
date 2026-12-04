@@ -10,3 +10,6 @@ coverage/
 # Next.js
 next-env.d.ts
 apps/*/public/products/
+
+# Measurement results (never committed)
+results/

@@ -1,0 +1,69 @@
+# Measurement environment (003 design). Each service is pinned to its own CPUs with a fixed memory limit;
+# cores 0-1 stay with the VM and the Docker daemon. The RB_CPUSET_* variables exist only for CI runners,
+# which have fewer CPUs; research runs use the defaults.
+name: renderbench
+
+x-healthcheck: &healthcheck
+  interval: 2s
+  timeout: 5s
+  retries: 30
+
+services:
+  mock-api:
+    build: { context: ., target: mock-api }
+    cpuset: ${RB_CPUSET_MOCK_API:-2}
+    mem_limit: 256m
+    healthcheck:
+      <<: *healthcheck
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:4000/__control').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+
+  test-shop:
+    build: { context: ., target: shop, args: { APP: test-shop } }
+    cpuset: ${RB_CPUSET_TEST_SHOP:-3-4}
+    mem_limit: 1g
+    depends_on: { mock-api: { condition: service_healthy } }
+    healthcheck:
+      <<: *healthcheck
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+
+  test-shop-ppr:
+    build: { context: ., target: shop, args: { APP: test-shop-ppr } }
+    cpuset: ${RB_CPUSET_TEST_SHOP_PPR:-5-6}
+    mem_limit: 1g
+    depends_on: { mock-api: { condition: service_healthy } }
+    healthcheck:
+      <<: *healthcheck
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3001/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+
+  runner:
+    build: { context: ., target: runner }
+    # Started only by `docker compose run`, never by `up`.
+    profiles: [runner]
+    cpuset: ${RB_CPUSET_RUNNER:-7-10}
+    mem_limit: 4g
+    # Playwright's Docker advice: shared IPC for Chromium, an init process to reap browser processes.
+    ipc: host
+    init: true
+    volumes: ["./results:/app/results"]
+    depends_on:
+      mock-api: { condition: service_healthy }
+      test-shop: { condition: service_healthy }
+      test-shop-ppr: { condition: service_healthy }
