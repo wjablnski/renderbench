@@ -2,7 +2,11 @@
   "name": "renderbench",
   "private": true,
   "packageManager": "pnpm@12.26.0",
-  "scripts": {},
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
   "devDependencies": {
     "turbo": "2.11.13"
   }

@@ -16,7 +16,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
   - `grep -E '"[~^]' package.json` finds nothing
 
 ## T2 — TypeScript base, `@renderbench/core`, Turborepo tasks
-- [ ] **Requirements:** REQ-REPO-002, REQ-REPO-012, REQ-REPO-013, REQ-REPO-014, REQ-REPO-015, NFR-REPO-003, NFR-REPO-004
+- [x] **Requirements:** REQ-REPO-002, REQ-REPO-012, REQ-REPO-013, REQ-REPO-014, REQ-REPO-015, NFR-REPO-003, NFR-REPO-004
 - **Depends on:** T1
 - **Work:** `tsconfig.base.json`; `packages/core` (`package.json` with `exports`, `tsconfig.json`, empty `src/index.ts`,
   `src/index.test.ts` importing `@renderbench/core` by name); `turbo.json` with `transit`, `typecheck`, `test`, `build`;
