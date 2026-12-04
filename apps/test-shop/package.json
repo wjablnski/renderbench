@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "node ../mock-api/src/with-mock-api.ts next build",
+		"build": "node ../../packages/shop-ui/scripts/copy-images.ts && node ../mock-api/src/with-mock-api.ts next build",
 		"start": "next start -p 3000",
 		"typecheck": "next typegen && tsc --noEmit"
 	},

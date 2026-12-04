@@ -20,6 +20,7 @@
 		"next": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:",
+		"sharp": "0.35.6",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

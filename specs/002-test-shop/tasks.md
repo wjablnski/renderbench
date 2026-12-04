@@ -42,7 +42,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T4 — Product images
 
-- [ ] **Requirements:** REQ-SHOP-009, NFR-SHOP-001
+- [x] **Requirements:** REQ-SHOP-009, NFR-SHOP-001
 - **Depends on:** T3
 - **Work:** `scripts/generate-images.ts` (sharp devDependency), 100 committed WebP files in `assets/products/`,
   `scripts/copy-images.ts` wired into the shop build; `next/image` with `unoptimized: true`; product image uses `preload`.

@@ -1,4 +1,5 @@
 import type { CatalogProduct } from "@renderbench/core";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import styles from "./shop.module.css";
 
@@ -14,7 +15,15 @@ export function ProductDetails({
 }) {
 	return (
 		<article className={styles.details}>
-			<div />
+			{/* The LCP candidate: preloaded identically in every strategy. */}
+			<Image
+				src={product.image}
+				alt={product.name}
+				width={400}
+				height={400}
+				preload
+				className={styles.image}
+			/>
 			<div>
 				<h1 className={styles.title}>{product.name}</h1>
 				<p className={styles.description}>{product.description}</p>
