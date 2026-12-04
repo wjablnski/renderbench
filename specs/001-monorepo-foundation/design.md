@@ -45,14 +45,14 @@ packages/core/
 | `pnpm lint` | `biome check .` (lint + format check + import order) | REQ-REPO-010 |
 | `pnpm format` | `biome check --write .` | REQ-REPO-011 |
 | `pnpm typecheck` | `turbo run typecheck` → per package `tsc --noEmit` | REQ-REPO-012 |
-| `pnpm test` | `turbo run test` → per package `vitest run` | REQ-REPO-013 |
+| `pnpm test` | `turbo run test` → per package `vitest run --no-fsModuleCache` (ADR-007) | REQ-REPO-013 |
 | `pnpm build` | `turbo run build` (no package has a build step yet) | REQ-REPO-014 |
 
 ## Key configuration
 
 **`tsconfig.base.json`** (NFR-REPO-003): `strict`, `noUncheckedIndexedAccess` (statistics code indexes arrays a lot),
 `module`/`moduleResolution: "nodenext"`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `allowImportingTsExtensions`,
-`noEmit`, `skipLibCheck`, `target: "es2024"`. Package configs only add `include`; none may override `strict`.
+`noEmit`, `skipLibCheck`, `target: "es2024"`. Package configs only add `include` and `types`; none may override `strict`.
 
 **`pnpm-workspace.yaml`** (NFR-REPO-001): `packages: [apps/*, packages/*]`; `savePrefix: ""` so `pnpm add` writes exact
 versions; a `catalog:` holding the versions of tools that several packages use (`typescript`, `vitest`, `@types/node`).
@@ -125,6 +125,14 @@ Actions are pinned to full commit SHAs with the version in a comment:
 
 ### ADR-006 — GitHub Actions pinned to commit SHAs
 - **Why:** a tag can be moved; a SHA cannot. Same reproducibility argument as ADR-005, plus supply-chain safety.
+
+### ADR-007 — Vitest file-system module cache disabled *(added during T2, approved 2026-12-04)*
+- **Context:** Vitest 5 enables `fsModuleCache` by default. Its key does not cover a package's `exports` field: after
+  `exports` was deliberately broken, the self-reference test still passed from the cache, and Turborepo then cached that
+  false green.
+- **Decision:** every package's test script is `vitest run --no-fsModuleCache`.
+- **Consequences:** slightly slower cold test starts. Test results stay cached by Turborepo, whose hash does include
+  `package.json` (REQ-REPO-015).
 
 ## Spec changes (approved 2026-12-04, applied to requirements.md)
 
