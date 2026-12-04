@@ -1,6 +1,10 @@
 export * from "./api.ts";
 export { ErrorState } from "./ErrorState.tsx";
 export { formatPrice } from "./format.ts";
+export { ListHeading } from "./ListHeading.tsx";
 export { OfferView } from "./OfferView.tsx";
+export { listHref, Pagination } from "./Pagination.tsx";
+export { Price } from "./Price.tsx";
 export { ProductDetails } from "./ProductDetails.tsx";
+export { ProductGrid } from "./ProductGrid.tsx";
 export { ShopLayout } from "./ShopLayout.tsx";

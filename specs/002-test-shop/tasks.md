@@ -53,7 +53,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T5 — List page and SSR list routes
 
-- [ ] **Requirements:** REQ-SHOP-001, -002 (SSR), -008
+- [x] **Requirements:** REQ-SHOP-001, -002 (SSR), -008
 - **Depends on:** T4
 - **Work:** `ProductGrid`, `ProductCard` (price slot, eager first row), `Pagination`; `app/ssr/page.tsx`,
   `app/ssr/page/[n]/page.tsx`; catalog and offers requested in parallel.
