@@ -1,10 +1,8 @@
 import { getOffer, getPageOffers, getProduct, getProductPage } from "./api.ts";
+import { ListContent } from "./ListContent.tsx";
 import { ListHeading } from "./ListHeading.tsx";
 import { OfferView } from "./OfferView.tsx";
-import { Pagination } from "./Pagination.tsx";
-import { Price } from "./Price.tsx";
 import { ProductDetails } from "./ProductDetails.tsx";
-import { ProductGrid } from "./ProductGrid.tsx";
 
 // Views for strategies that render everything on the server in one pass (SSR, SSG, ISR).
 // They differ only in `init`, which carries the strategy's caching options.
@@ -23,19 +21,10 @@ export async function ServerListView({
 		getProductPage(page, init),
 		getPageOffers(page, init),
 	]);
-	const offerById = new Map(offers.map((offer) => [offer.productId, offer]));
 	return (
 		<>
 			<ListHeading page={page} />
-			<ProductGrid
-				prefix={prefix}
-				products={catalog.products}
-				price={(product) => {
-					const offer = offerById.get(product.id);
-					return offer && <Price offer={offer} />;
-				}}
-			/>
-			<Pagination prefix={prefix} page={page} pageCount={catalog.pageCount} />
+			<ListContent prefix={prefix} catalog={catalog} offers={offers} />
 		</>
 	);
 }

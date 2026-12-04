@@ -84,7 +84,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T8 — CSR routes
 
-- [ ] **Requirements:** REQ-SHOP-002 (CSR), REQ-API-010
+- [x] **Requirements:** REQ-SHOP-002 (CSR), REQ-API-010
 - **Depends on:** T7
 - **Work:** `CsrListView`, `CsrProductView` (client fetch, same skeletons and error state); `app/csr/**` as static shells.
 - **Done when:** CSR pages show data in a browser, and their HTML contains no product data.
