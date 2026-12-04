@@ -6,7 +6,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T1 — Shared schemas
 
-- [ ] **Requirements:** REQ-CFG-001, -002, REQ-RES-001 (schema), -002, -003
+- [x] **Requirements:** REQ-CFG-001, -002, REQ-RES-001 (schema), -002, -003
 - **Depends on:** —
 - **Work:** `zod` in core; `ExperimentConfigSchema`, `MeasurementSchema`, `EnvironmentSchema`, `ExperimentResultSchema`
   and their inferred types in `packages/core/src/schemas.ts`; exported from the core index.
