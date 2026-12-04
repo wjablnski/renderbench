@@ -1,0 +1,9 @@
+{
+  "name": "renderbench",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {},
+  "devDependencies": {
+    "turbo": "2.11.13"
+  }
+}

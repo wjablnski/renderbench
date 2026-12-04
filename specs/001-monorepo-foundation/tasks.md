@@ -4,7 +4,7 @@ Implements [design.md](design.md). One task = one or more small Conventional Com
 The tracer bullet (install → lint → typecheck → test → build, green in CI) is complete after T4.
 
 ## T1 — Root workspace skeleton
-- [ ] **Requirements:** REQ-REPO-001, REQ-REPO-003, NFR-REPO-001, NFR-REPO-002
+- [x] **Requirements:** REQ-REPO-001, REQ-REPO-003, NFR-REPO-001, NFR-REPO-002
 - **Depends on:** —
 - **Work:** install pnpm globally (prerequisite, ADR-002); add `.nvmrc`, `.gitignore`, root `package.json`
   (`private`, `packageManager: pnpm@12.26.0`, script stubs), `pnpm-workspace.yaml` (globs, `savePrefix: ""`, catalog);
