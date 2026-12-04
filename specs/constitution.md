@@ -61,7 +61,7 @@ These rules are requirements, never "extra complexity". Any decision that can in
 2. Before adding code, prefer in order: the platform (browser/Node APIs), existing repo code, features of Next.js,
    Playwright or Drizzle. A new dependency requires a justification in `design.md`.
 3. No speculative abstractions, wrappers, factories or "future" configuration. Abstract on the second real use.
-4. Comments explain *why*, never *what*.
+4. Comments explain _why_, never _what_.
 5. Every known shortcut is marked `// ponytail: <the limit>, <when to upgrade>`. Before a feature closes,
    these markers are collected into the "Known shortcuts" section of its `tasks.md`.
 6. Never simplified away: validation at system boundaries (experiment config, result upload), error handling,
@@ -102,6 +102,6 @@ These rules are requirements, never "extra complexity". Any decision that can in
 
 ## Amendments
 
-| Date | Change | Approved by |
-|------|--------|-------------|
+| Date       | Change          | Approved by   |
+| ---------- | --------------- | ------------- |
 | 2026-12-04 | Initial version | Project owner |
