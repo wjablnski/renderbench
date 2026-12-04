@@ -10,8 +10,10 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --no-fsModuleCache"
 	},
+	"dependencies": {
+		"@renderbench/core": "workspace:*"
+	},
 	"devDependencies": {
-		"@renderbench/core": "workspace:*",
 		"@types/node": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
