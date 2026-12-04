@@ -1,8 +1,11 @@
 import {
 	createServer as createHttpServer,
+	type IncomingMessage,
 	type Server,
 	type ServerResponse,
 } from "node:http";
+import { text } from "node:stream/consumers";
+import { setTimeout as sleep } from "node:timers/promises";
 import { catalog, offers, PAGE_COUNT, PAGE_SIZE } from "./data.ts";
 
 type Reply = { status: number; body: unknown };
@@ -12,6 +15,10 @@ const notFound = (what: string): Reply => ({
 	body: { error: `${what} not found` },
 });
 const badRequest = (error: string): Reply => ({ status: 400, body: { error } });
+const methodNotAllowed: Reply = {
+	status: 405,
+	body: { error: "method not allowed" },
+};
 
 /** Parses a positive integer; anything else (including "1.5", "1e2", "") is malformed. */
 function parseId(value: string | null): number | undefined {
@@ -92,11 +99,54 @@ function send(res: ServerResponse, { status, body }: Reply): void {
 	res.end(JSON.stringify(body));
 }
 
+const MAX_LATENCY_MS = 10_000;
+
+function parseLatency(body: string): number | undefined {
+	try {
+		const value: unknown = JSON.parse(body)?.latencyMs;
+		return typeof value === "number" &&
+			Number.isInteger(value) &&
+			value >= 0 &&
+			value <= MAX_LATENCY_MS
+			? value
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 export function createServer(): Server {
-	return createHttpServer((req, res) => {
+	let latencyMs = 0;
+
+	async function control(req: IncomingMessage): Promise<Reply> {
+		if (req.method === "GET") return { status: 200, body: { latencyMs } };
+		if (req.method !== "PUT") return methodNotAllowed;
+		const next = parseLatency(await text(req));
+		if (next === undefined) {
+			return badRequest(
+				`body must be { "latencyMs": <integer 0-${MAX_LATENCY_MS}> }`,
+			);
+		}
+		latencyMs = next;
+		return { status: 200, body: { latencyMs } };
+	}
+
+	async function handle(req: IncomingMessage): Promise<Reply> {
 		const url = new URL(req.url ?? "/", "http://localhost");
-		if (req.method !== "GET")
-			return send(res, { status: 405, body: { error: "method not allowed" } });
-		send(res, route(url));
+		// Control requests are never delayed, so the runner can always reach them (REQ-API-008).
+		if (url.pathname === "/__control") return control(req);
+		if (req.method !== "GET") return methodNotAllowed;
+		const reply = route(url);
+		// Fixed delay, no jitter: latency is a controlled experiment variable.
+		if (latencyMs > 0) await sleep(latencyMs);
+		return reply;
+	}
+
+	return createHttpServer((req, res) => {
+		handle(req).then(
+			(reply) => send(res, reply),
+			(error: unknown) =>
+				send(res, { status: 500, body: { error: String(error) } }),
+		);
 	});
 }

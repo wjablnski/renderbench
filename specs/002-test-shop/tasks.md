@@ -16,7 +16,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T2 — Latency control, entry point and build wrapper
 
-- [ ] **Requirements:** REQ-API-006, -007, -008, -009, NFR-API-001
+- [x] **Requirements:** REQ-API-006, -007, -008, -009, NFR-API-001
 - **Depends on:** T1
 - **Work:** `/__control` (`GET`, `PUT` with validation), delay on data endpoints only; `src/main.ts` (`PORT`, default
   4000); `src/with-mock-api.ts`; `start` script and Turborepo `start` task.

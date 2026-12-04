@@ -36,8 +36,8 @@ fixed word lists: `name` (adjective + noun), `description` (3 sentences), `image
 | `GET /__control`         | `{ latencyMs }`                                                        |
 
 Unknown id / page out of range → `404`; malformed query or body → `400 { error }` (REQ-API-004, -006). Data responses
-carry `Access-Control-Allow-Origin: *` (REQ-API-010). Latency is a module-level number; data handlers
-`await setTimeout(latencyMs)` (`node:timers/promises`) before writing the response; `/__control` is never delayed
+carry `Access-Control-Allow-Origin: *` (REQ-API-010). Latency is a variable of each server instance; data handlers
+`await setTimeout(latencyMs)` (`node:timers/promises`) before writing the response (no timer at all for 0 ms); `/__control` is never delayed
 (REQ-API-008). Initial latency is 0 (REQ-API-009).
 
 **Files:** `src/server.ts` exports `createServer()` (no listening, for tests and the build wrapper); `src/main.ts` listens
@@ -162,15 +162,16 @@ uses `preload` (the LCP candidate). Same in every strategy.
 
 ## Decisions that can influence measurements (NFR-SHOP-005)
 
-| Topic            | Decision                                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| Request caching  | per-request strategies use `no-store` (NFR-SHOP-002); ISR uses `revalidate: 60`; PPR catalog `use cache` |
-| ISR regeneration | during long series some requests trigger background regeneration; this is real ISR behaviour             |
-| Build separation | PPR served by a second Next.js process (ADR-001)                                                         |
-| Images           | committed, identical, unoptimised, eager first row / preloaded product image (ADR-004)                   |
-| Fonts            | system font stack — no web font downloads                                                                |
-| Layout shift     | skeletons match loaded sizes; cart counter has a fixed width before hydration                            |
-| Data             | fixed seed, parallel requests, one latency per page (ADR-002)                                            |
+| Topic            | Decision                                                                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Request caching  | per-request strategies use `no-store` (NFR-SHOP-002); ISR uses `revalidate: 60`; PPR catalog `use cache`                                                                                                    |
+| ISR regeneration | during long series some requests trigger background regeneration; this is real ISR behaviour                                                                                                                |
+| Build separation | PPR served by a second Next.js process (ADR-001)                                                                                                                                                            |
+| Images           | committed, identical, unoptimised, eager first row / preloaded product image (ADR-004)                                                                                                                      |
+| Fonts            | system font stack — no web font downloads                                                                                                                                                                   |
+| Layout shift     | skeletons match loaded sizes; cart counter has a fixed width before hydration                                                                                                                               |
+| Data             | fixed seed, parallel requests, one latency per page (ADR-002)                                                                                                                                               |
+| Host timers      | Windows timers tick at ~15.6 ms (measured: `sleep(100)` → 101–125 ms); in Linux containers the added latency is within ~1 ms. Never measure on the Windows host directly; the ±5 ms test runs on Linux (CI) |
 
 ## Testing
 
