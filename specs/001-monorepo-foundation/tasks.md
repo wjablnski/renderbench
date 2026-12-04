@@ -42,7 +42,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 
 ## T4 — CI workflow (tracer bullet complete)
 
-- [ ] **Requirements:** REQ-CI-001, REQ-CI-002, REQ-CI-003, NFR-REPO-005
+- [x] **Requirements:** REQ-CI-001, REQ-CI-002, REQ-CI-003, NFR-REPO-005
 - **Depends on:** T2, T3
 - **Work:** `.github/workflows/ci.yml` per design (SHA-pinned actions, `.nvmrc`, `packageManager`, frozen lockfile,
   lint → typecheck → test → build, `contents: read`, concurrency); push the branch and open the PR.
