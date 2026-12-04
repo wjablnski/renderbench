@@ -31,7 +31,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 
 ## T3 — Biome lint and format
 
-- [ ] **Requirements:** REQ-REPO-010, REQ-REPO-011
+- [x] **Requirements:** REQ-REPO-010, REQ-REPO-011
 - **Depends on:** T1
 - **Work:** add `@biomejs/biome` (exact) at the root, `biome.json` (defaults, VCS ignore on), scripts `lint` and `format`;
   format the repo once.
