@@ -6,7 +6,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T1 — API contract types and mock API data endpoints
 
-- [ ] **Requirements:** REQ-API-001, -002, -003, -004, -005, -010, NFR-API-002
+- [x] **Requirements:** REQ-API-001, -002, -003, -004, -005, -010, NFR-API-002
 - **Depends on:** —
 - **Work:** `CatalogProduct`, `ProductListPage`, `Offer` types in `packages/core`; `apps/mock-api` package with
   `src/data.ts` (seeded generation) and `src/server.ts` (`createServer()`, routing, `404`/`400`, CORS).
