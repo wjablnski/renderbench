@@ -58,12 +58,13 @@ after this feature, research data can be collected.
 
 - **REQ-RES-001** WHEN the last measurement completes THE SYSTEM SHALL write one JSON result file `results/<UTC timestamp>-<experiment name>.json`, valid against the shared Zod result schema, and SHALL never overwrite an existing file.
 - **REQ-RES-002** THE SYSTEM SHALL record per measurement: the combination, round number, position in the round, start time, all collected metric values (or `null` when a metric was not reported) or the failure message.
-- **REQ-RES-003** THE SYSTEM SHALL record per experiment: the validated configuration, seed, start and end time, interruptions; commit SHA and whether the working tree had uncommitted changes; versions of Node.js, Next.js, React, Playwright, Chromium and web-vitals; Docker version; CPU set and memory limit of every container; host CPU model, core count, RAM and OS.
+- **REQ-RES-003** THE SYSTEM SHALL record per experiment: the validated configuration, seed, start and end time, interruptions; commit SHA and whether the working tree had uncommitted changes; versions of Node.js, Next.js, React, Playwright, Chromium and web-vitals; Docker version; CPU set and memory limit of every container; host CPU model, core count, RAM and OS; a browser CPU calibration value (duration of a fixed workload).
 - **REQ-RES-004** WHEN the working tree has uncommitted changes THE SYSTEM SHALL print a warning before starting.
 
 ### CLI and environment
 
-- **REQ-CLI-001** THE SYSTEM SHALL provide a CLI `rbench run <experiment file> [--resume <partial file>]`, exiting non-zero on invalid configuration, unreachable services or a resume mismatch, and zero otherwise (recorded measurement failures do not change the exit code).
+- **REQ-CLI-001** THE SYSTEM SHALL provide a CLI `rbench run <experiment file> [--resume <partial file>] [--strict]`, exiting non-zero on invalid configuration, unreachable services or a resume mismatch, and zero otherwise; recorded measurement failures do not change the exit code unless `--strict` is given, in which case any failed measurement SHALL make the exit code non-zero.
+- **REQ-CLI-002** THE SYSTEM SHALL provide `rbench check`, which verifies identical visible content across strategies (REQ-CI-011) and that network throttling takes effect, exiting non-zero on any failure.
 - **REQ-ENV-001** THE SYSTEM SHALL provide `docker-compose.yml` with the services `mock-api`, `test-shop`, `test-shop-ppr` and `runner`, each pinned to its own CPU cores and given a fixed memory limit.
 - **REQ-ENV-002** THE SYSTEM SHALL provide one command (`pnpm bench <experiment file>`) that builds the images, starts the services, runs the experiment in the runner container and leaves the result in `./results` on the host.
 - **REQ-ENV-003** THE SYSTEM SHALL build the shop images as production builds whose browser-side API URL points to the `mock-api` service.
