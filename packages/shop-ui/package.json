@@ -1,0 +1,27 @@
+{
+	"name": "@renderbench/shop-ui",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --no-fsModuleCache"
+	},
+	"peerDependencies": {
+		"next": "catalog:",
+		"react": "catalog:"
+	},
+	"devDependencies": {
+		"@renderbench/core": "workspace:*",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"next": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"sharp": "0.35.6",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

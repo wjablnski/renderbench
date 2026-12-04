@@ -1,0 +1,21 @@
+{
+	"name": "@renderbench/mock-api",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/server.ts"
+	},
+	"scripts": {
+		"start": "node src/main.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --no-fsModuleCache"
+	},
+	"dependencies": {
+		"@renderbench/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
