@@ -37,8 +37,14 @@ async function StreamedPrice({
 	return offer && <Price offer={offer} />;
 }
 
-async function StreamedOffer({ offer }: { offer: Promise<Offer> }) {
-	return <OfferView offer={await offer} />;
+async function StreamedOffer({
+	product,
+	offer,
+}: {
+	product: CatalogProduct;
+	offer: Promise<Offer>;
+}) {
+	return <OfferView product={product} offer={await offer} />;
 }
 
 /** The list with catalog data already available; prices stream per card. */
@@ -84,7 +90,7 @@ export function DetailsWithStreamedOffer({
 			product={product}
 			offer={
 				<Suspense fallback={<OfferSkeleton />}>
-					<StreamedOffer offer={offer} />
+					<StreamedOffer product={product} offer={offer} />
 				</Suspense>
 			}
 		/>

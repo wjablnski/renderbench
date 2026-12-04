@@ -41,6 +41,9 @@ export async function ServerProductView({
 		getOffer(id, init),
 	]);
 	return (
-		<ProductDetails product={product} offer={<OfferView offer={offer} />} />
+		<ProductDetails
+			product={product}
+			offer={<OfferView product={product} offer={offer} />}
+		/>
 	);
 }

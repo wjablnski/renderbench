@@ -94,7 +94,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T9 — Cart
 
-- [ ] **Requirements:** REQ-SHOP-006, -007
+- [x] **Requirements:** REQ-SHOP-006, -007
 - **Depends on:** T3
 - **Work:** `cart.ts` (+ unit tests), `AddToCartButton`, `CartCounter` (fixed width), `CartView`, `app/cart/page.tsx`;
   wire the button into every product page.

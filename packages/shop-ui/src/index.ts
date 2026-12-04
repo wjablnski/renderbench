@@ -1,4 +1,5 @@
 export * from "./api.ts";
+export { AddToCartButton, CartCounter, CartView } from "./CartControls.tsx";
 export { CsrListView, CsrProductView } from "./CsrViews.tsx";
 export { ErrorState } from "./ErrorState.tsx";
 export { formatPrice } from "./format.ts";

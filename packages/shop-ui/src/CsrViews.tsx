@@ -71,6 +71,9 @@ export function CsrProductView({ id }: { id: number }) {
 	if (state.status === "error") return <ErrorState />;
 	const [product, offer] = state.data;
 	return (
-		<ProductDetails product={product} offer={<OfferView offer={offer} />} />
+		<ProductDetails
+			product={product}
+			offer={<OfferView product={product} offer={offer} />}
+		/>
 	);
 }

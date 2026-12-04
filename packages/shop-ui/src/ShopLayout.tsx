@@ -1,14 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CartCounter } from "./CartControls.tsx";
 import styles from "./shop.module.css";
 
-export function ShopLayout({
-	cartCounter,
-	children,
-}: {
-	cartCounter?: ReactNode;
-	children: ReactNode;
-}) {
+export function ShopLayout({ children }: { children: ReactNode }) {
 	return (
 		<div className={styles.layout}>
 			<header className={styles.header}>
@@ -17,7 +12,7 @@ export function ShopLayout({
 				</Link>
 				<nav aria-label="Cart">
 					<Link href="/cart" className={styles.cartLink}>
-						Cart {cartCounter}
+						Cart <CartCounter />
 					</Link>
 				</nav>
 			</header>

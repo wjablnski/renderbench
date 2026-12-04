@@ -11,6 +11,7 @@ export function OfferSkeleton() {
 	return (
 		<div className={styles.offer}>
 			<span className={`${styles.skeleton} ${styles.priceSkeleton}`} />
+			<span className={`${styles.skeleton} ${styles.buttonSkeleton}`} />
 		</div>
 	);
 }
