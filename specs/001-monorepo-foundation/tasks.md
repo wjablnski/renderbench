@@ -4,6 +4,7 @@ Implements [design.md](design.md). One task = one or more small Conventional Com
 The tracer bullet (install → lint → typecheck → test → build, green in CI) is complete after T4.
 
 ## T1 — Root workspace skeleton
+
 - [x] **Requirements:** REQ-REPO-001, REQ-REPO-003, NFR-REPO-001, NFR-REPO-002
 - **Depends on:** —
 - **Work:** install pnpm globally (prerequisite, ADR-002); add `.nvmrc`, `.gitignore`, root `package.json`
@@ -16,6 +17,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
   - `grep -E '"[~^]' package.json` finds nothing
 
 ## T2 — TypeScript base, `@renderbench/core`, Turborepo tasks
+
 - [x] **Requirements:** REQ-REPO-002, REQ-REPO-012, REQ-REPO-013, REQ-REPO-014, REQ-REPO-015, NFR-REPO-003, NFR-REPO-004
 - **Depends on:** T1
 - **Work:** `tsconfig.base.json`; `packages/core` (`package.json` with `exports`, `tsconfig.json`, empty `src/index.ts`,
@@ -28,6 +30,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
   - temporarily adding `const x: number = "a";` to `src/index.ts` makes `pnpm typecheck` exit non-zero
 
 ## T3 — Biome lint and format
+
 - [ ] **Requirements:** REQ-REPO-010, REQ-REPO-011
 - **Depends on:** T1
 - **Work:** add `@biomejs/biome` (exact) at the root, `biome.json` (defaults, VCS ignore on), scripts `lint` and `format`;
@@ -38,6 +41,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
   - a temporary mis-indented line makes `pnpm lint` exit non-zero, and `pnpm format` fixes it
 
 ## T4 — CI workflow (tracer bullet complete)
+
 - [ ] **Requirements:** REQ-CI-001, REQ-CI-002, REQ-CI-003, NFR-REPO-005
 - **Depends on:** T2, T3
 - **Work:** `.github/workflows/ci.yml` per design (SHA-pinned actions, `.nvmrc`, `packageManager`, frozen lockfile,
@@ -49,6 +53,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
   - REQ-CI-002 holds by construction: every step is a plain command, and no step uses `continue-on-error`
 
 ## T5 — LICENSE and README
+
 - [ ] **Requirements:** REQ-REPO-020, REQ-REPO-021, REQ-REPO-003
 - **Depends on:** T4
 - **Work:** MIT `LICENSE`; replace the stub `README.md` (UTF-8) with a description, prerequisites (Node 26.14.0, pnpm)
@@ -57,6 +62,7 @@ The tracer bullet (install → lint → typecheck → test → build, green in C
 - **Verify:** clone the branch into a temporary directory, run the README commands literally; all exit 0.
 
 ## T6 — Close the feature
+
 - [ ] **Requirements:** constitution §5.5
 - **Depends on:** T5
 - **Work:** collect `ponytail:` markers (`ponytail-debt` skill if available, else `grep -rn "ponytail:"`), fill
