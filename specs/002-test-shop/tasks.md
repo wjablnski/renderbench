@@ -103,7 +103,7 @@ after T3; the riskiest unknowns (CSS Modules from a workspace package, TS 7 with
 
 ## T10 — PPR app
 
-- [ ] **Requirements:** REQ-SHOP-002 (PPR), -004, -010
+- [x] **Requirements:** REQ-SHOP-002 (PPR), -004, -010
 - **Depends on:** T7, T9
 - **Work:** `apps/test-shop-ppr` (`cacheComponents`, `partialPrefetching`), `app/ppr/**` with `"use cache"` catalog
   and Suspense offers, `/cart`, layout, error page; port 3001.
