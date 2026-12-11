@@ -49,3 +49,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm bench experiments/smoke.ts --strict
       - run: pnpm bench check
+      - run: pnpm bench build-stats

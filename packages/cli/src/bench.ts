@@ -1,5 +1,5 @@
 // Host launcher for `pnpm bench <experiment file> [--resume <partial>] [--strict]` (REQ-ENV-002)
-// and `pnpm bench check` (REQ-CLI-002).
+// `pnpm bench check` (REQ-CLI-002) and `pnpm bench build-stats` (REQ-BLD-001).
 // Runs on the host because only the host sees git and every container's limits (ADR-005).
 import { spawnSync } from "node:child_process";
 import os from "node:os";
@@ -110,6 +110,42 @@ function main(argv: string[]): number {
 	if (step(["up", "--detach", "--wait", ...servers]) !== 0) return 1;
 	try {
 		if (file === "check") return step(["run", "--rm", "runner", "check"]);
+		if (file === "build-stats") {
+			// Each shop's client module ids → paths, read from its own build inside its container (005 design).
+			const modules = Object.fromEntries(
+				["test-shop", "test-shop-ppr"].map((service) => [
+					service,
+					JSON.parse(
+						output("docker", [
+							"compose",
+							"exec",
+							"-T",
+							service,
+							"node",
+							"/app/packages/cli/src/build-stats/client-modules.ts",
+							".next",
+						]),
+					),
+				]),
+			);
+			return step(
+				[
+					"run",
+					"--rm",
+					"--env",
+					"RB_ENVIRONMENT",
+					"--env",
+					"RB_CLIENT_MODULES",
+					"runner",
+					"build-stats",
+				],
+				{
+					...process.env,
+					RB_ENVIRONMENT: JSON.stringify(hostEnvironment()),
+					RB_CLIENT_MODULES: JSON.stringify(modules),
+				},
+			);
+		}
 		const environment = JSON.stringify(hostEnvironment());
 		return step(
 			[
