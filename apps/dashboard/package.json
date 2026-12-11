@@ -7,11 +7,13 @@
 		"build": "next build",
 		"start": "next start -p 3002",
 		"typecheck": "next typegen && tsc --noEmit",
-		"test": "vitest run --no-fsModuleCache"
+		"test": "vitest run --no-fsModuleCache",
+		"e2e": "node e2e/smoke.ts"
 	},
 	"dependencies": {
 		"@renderbench/core": "workspace:*",
 		"@renderbench/db": "workspace:*",
+		"drizzle-orm": "0.45.4",
 		"next": "catalog:",
 		"react": "catalog:",
 		"react-dom": "catalog:"
@@ -21,7 +23,6 @@
 		"@types/react": "catalog:",
 		"@types/react-dom": "catalog:",
 		"typescript": "catalog:",
-		"vitest": "catalog:",
-		"drizzle-orm": "0.45.4"
+		"vitest": "catalog:"
 	}
 }

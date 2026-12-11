@@ -1,0 +1,413 @@
+/* Tokens: chart chrome and validated ramps from the dataviz reference palette (design.md § Charts). */
+:root {
+	color-scheme: light;
+	--plane: #f9f9f9;
+	--surface: #ffffff;
+	--ink: #191919;
+	--ink-2: #666666;
+	--grid: #e7e7e7;
+	--axis: #c2c2c2;
+	--border: rgba(11, 11, 11, 0.1);
+	--accent: #1b64be;
+	--series: #257de0;
+	--focus: #1b64be;
+	--warn-bg: #fff4d6;
+	--warn-ink: #6b4a00;
+	--good: #006c10;
+	--heat-0: #84b9f3;
+	--heat-1: #519ced;
+	--heat-2: #2370cd;
+	--heat-3: #1757ac;
+	--heat-4: #0e3d7e;
+	--heat-ink-0: #191919;
+	--heat-ink-1: #191919;
+	--heat-ink-2: #ffffff;
+	--heat-ink-3: #ffffff;
+	--heat-ink-4: #ffffff;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--plane: #0b0b0b;
+		--surface: #191919;
+		--ink: #efefef;
+		--ink-2: #9c9c9c;
+		--grid: #303030;
+		--axis: #474747;
+		--border: rgba(255, 255, 255, 0.1);
+		--accent: #6aabf1;
+		--series: #338ced;
+		--focus: #6aabf1;
+		--warn-bg: #3a2c00;
+		--warn-ink: #fbd66b;
+		--good: #53c556;
+		--heat-0: #1757ac;
+		--heat-1: #2370cd;
+		--heat-2: #338ced;
+		--heat-3: #6aabf1;
+		--heat-4: #b6d5f8;
+		--heat-ink-0: #ffffff;
+		--heat-ink-1: #ffffff;
+		--heat-ink-2: #191919;
+		--heat-ink-3: #191919;
+		--heat-ink-4: #191919;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--plane);
+	color: var(--ink);
+}
+
+a {
+	color: var(--accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.skip {
+	position: absolute;
+	left: -999px;
+}
+.skip:focus {
+	left: 1rem;
+	top: 1rem;
+	background: var(--surface);
+	padding: 0.5rem 1rem;
+	z-index: 1;
+}
+
+.site-header {
+	border-bottom: 1px solid var(--border);
+	background: var(--surface);
+}
+.site-header nav,
+main,
+.site-footer {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+.site-header nav {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	height: 3.5rem;
+}
+.brand {
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration: none;
+	margin-right: auto;
+	letter-spacing: -0.01em;
+}
+.site-header nav a:not(.brand) {
+	color: var(--ink-2);
+	text-decoration: none;
+}
+.site-header nav a:not(.brand):hover,
+.site-header nav a[aria-current="page"] {
+	color: var(--ink);
+}
+
+main {
+	padding-top: 2rem;
+	padding-bottom: 3rem;
+}
+h1 {
+	font-size: 1.75rem;
+	line-height: 1.2;
+	margin: 0 0 0.5rem;
+	letter-spacing: -0.02em;
+}
+h2 {
+	font-size: 1.125rem;
+	margin: 0 0 0.25rem;
+}
+h3 {
+	font-size: 0.9375rem;
+	margin: 0 0 0.5rem;
+}
+.lead,
+.muted {
+	color: var(--ink-2);
+}
+.lead {
+	margin: 0 0 2rem;
+	max-width: 48rem;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 1.25rem;
+	margin-bottom: 1.5rem;
+}
+.card > p:first-of-type {
+	margin-top: 0;
+}
+
+.notice {
+	background: var(--warn-bg);
+	color: var(--warn-ink);
+	border-radius: 6px;
+	padding: 0.5rem 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.meta {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+	gap: 0.75rem 1.5rem;
+	margin: 0;
+}
+.meta dt {
+	color: var(--ink-2);
+	font-size: 0.8125rem;
+}
+.meta dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.scroll {
+	overflow-x: auto;
+}
+table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 0.875rem;
+}
+th,
+td {
+	text-align: left;
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--grid);
+	vertical-align: top;
+}
+th {
+	color: var(--ink-2);
+	font-weight: 600;
+}
+td.num,
+th.num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+tbody tr:hover {
+	background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.badge {
+	display: inline-block;
+	font-size: 0.75rem;
+	padding: 0 0.4rem;
+	border-radius: 4px;
+	background: var(--warn-bg);
+	color: var(--warn-ink);
+	margin-left: 0.25rem;
+}
+
+details {
+	margin-top: 1rem;
+}
+summary {
+	cursor: pointer;
+	color: var(--accent);
+}
+
+/* Filters: one row above the charts. */
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem 1rem;
+}
+.filters label {
+	display: grid;
+	gap: 0.25rem;
+	font-size: 0.8125rem;
+	color: var(--ink-2);
+}
+select,
+button {
+	font: inherit;
+	font-size: 0.875rem;
+	padding: 0.375rem 0.5rem;
+	border-radius: 6px;
+	border: 1px solid var(--axis);
+	background: var(--surface);
+	color: var(--ink);
+}
+button {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--surface);
+	font-weight: 600;
+	padding-inline: 1rem;
+	cursor: pointer;
+}
+
+/* Heatmap: a real table with coloured cells (design.md § Charts). */
+.heatmap td.cell {
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	border: 2px solid var(--surface);
+	border-radius: 6px;
+	padding: 0.75rem;
+	min-width: 7rem;
+}
+.heatmap td.cell:hover {
+	outline: 2px solid var(--ink);
+	outline-offset: -2px;
+}
+.heatmap td.cell small {
+	display: block;
+	font-weight: 400;
+	opacity: 0.85;
+}
+.heatmap td.empty {
+	color: var(--ink-2);
+	background: var(--grid);
+}
+.heatmap th[scope="row"] {
+	vertical-align: middle;
+}
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	font-size: 0.8125rem;
+	color: var(--ink-2);
+	margin: 0.5rem 0 1rem;
+	padding: 0;
+	list-style: none;
+}
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+}
+.swatch {
+	width: 1rem;
+	height: 0.75rem;
+	border-radius: 3px;
+	display: inline-block;
+}
+.heat-0 {
+	background: var(--heat-0);
+	color: var(--heat-ink-0);
+}
+.heat-1 {
+	background: var(--heat-1);
+	color: var(--heat-ink-1);
+}
+.heat-2 {
+	background: var(--heat-2);
+	color: var(--heat-ink-2);
+}
+.heat-3 {
+	background: var(--heat-3);
+	color: var(--heat-ink-3);
+}
+.heat-4 {
+	background: var(--heat-4);
+	color: var(--heat-ink-4);
+}
+
+/* SVG charts */
+.chart {
+	width: 100%;
+	height: auto;
+	min-width: 36rem;
+	display: block;
+}
+.chart text {
+	fill: var(--ink-2);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.chart .label {
+	fill: var(--ink);
+}
+.chart .grid {
+	stroke: var(--grid);
+	stroke-width: 1;
+}
+.chart .axis {
+	stroke: var(--axis);
+	stroke-width: 1;
+}
+.chart .box {
+	fill: color-mix(in srgb, var(--series) 22%, var(--surface));
+	stroke: var(--series);
+	stroke-width: 1.5;
+}
+.chart .whisker,
+.chart .median {
+	stroke: var(--series);
+	stroke-width: 2;
+}
+.chart .median {
+	stroke: var(--ink);
+}
+.chart .outlier {
+	fill: var(--series);
+	stroke: var(--surface);
+	stroke-width: 2;
+}
+.chart .bar {
+	fill: var(--series);
+}
+.chart .mark:hover .box,
+.chart .mark:hover .bar {
+	stroke: var(--ink);
+	stroke-width: 2;
+}
+.chart .hit {
+	fill: transparent;
+}
+
+.panels {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.site-footer {
+	color: var(--ink-2);
+	font-size: 0.8125rem;
+	padding-bottom: 2rem;
+}
+
+@media (forced-colors: active) {
+	.heatmap td.cell {
+		border: 1px solid CanvasText;
+	}
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+td code {
+	white-space: nowrap;
+}

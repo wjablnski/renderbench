@@ -135,6 +135,28 @@ Hosted setup (needs your accounts): create a Supabase (or Neon) Postgres, run th
 `apps/dashboard` to Vercel with `DATABASE_URL` (Supabase transaction pooler URL) and a long random `UPLOAD_TOKEN`,
 then upload with `RB_UPLOAD_URL=https://<your-dashboard>`.
 
+## Dashboard
+
+The dashboard is public and read-only. Its pages are server-rendered HTML with inline SVG: no chart library, and none of
+our own client JavaScript. Filters are plain GET forms, so every view has its own URL.
+
+- **Experiments** (`/`): every uploaded series, with warnings for dirty working trees and resumed runs.
+- **Experiment** (`/experiments/<id>`):
+  - Choose a page, metric, CPU slowdown, API latency and cache mode.
+  - A heatmap shows strategy × network profile. Each cell's colour is the median divided by the fastest strategy's
+    median for that network; the cell's number is the absolute median.
+  - Box plots per network profile, with Tukey whiskers and outliers.
+- **Compare** (`/compare`): every combination measured in both experiments. Shows the medians and their relative change,
+  the Mann–Whitney U test with Holm correction, and Cliff's delta.
+- **Build** (`/build`): JS transferred per strategy route and the project client components, from the latest
+  `build-stats` upload.
+
+Every chart has a table view and a text alternative. Light and dark themes use colour steps that pass the palette
+validator. The CI e2e job uploads its own smoke run and runs `pnpm --filter @renderbench/dashboard e2e` against the
+dashboard.
+
+![Experiment page: heatmap and box plots](docs/dashboard-experiment.png)
+
 ## License
 
 [MIT](LICENSE)

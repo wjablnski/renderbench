@@ -55,6 +55,23 @@ jobs:
       RB_CPUSET_TEST_SHOP: "1"
       RB_CPUSET_TEST_SHOP_PPR: "2"
       RB_CPUSET_RUNNER: "3"
+      DATABASE_URL: postgres://renderbench:renderbench@localhost:5432/renderbench
+      RB_UPLOAD_URL: http://localhost:3002
+      RB_UPLOAD_TOKEN: ci-token
+    # NFR-DASH-004: the dashboard smoke test reads what this job measured and uploaded.
+    services:
+      postgres:
+        image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+        env:
+          POSTGRES_USER: renderbench
+          POSTGRES_PASSWORD: renderbench
+          POSTGRES_DB: renderbench
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U renderbench"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -66,3 +83,14 @@ jobs:
       - run: pnpm bench experiments/smoke.ts --strict
       - run: pnpm bench check
       - run: pnpm bench build-stats
+      - run: pnpm --filter @renderbench/db migrate
+      - run: pnpm turbo build --filter=@renderbench/dashboard
+      - name: Start the dashboard
+        run: |
+          UPLOAD_TOKEN="$RB_UPLOAD_TOKEN" nohup pnpm --filter @renderbench/dashboard start > dashboard.log 2>&1 &
+          for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3002/ && exit 0; sleep 1; done
+          cat dashboard.log; exit 1
+      - name: Upload the smoke result and build statistics
+        run: |
+          for file in results/*-smoke.json results/*-build-stats.json; do pnpm upload "$file"; done
+      - run: pnpm --filter @renderbench/dashboard e2e
