@@ -120,4 +120,4 @@ the important one is D7 (CDP latency is a minimum, so it hides server time under
 Not verified:
 
 - T8: the negative case (check fails when one strategy's markup is changed) was not run; only the passing case.
-- T9: CI duration (NFR-RUN-005, under 10 min) is measured on the PR's first run.
+- T9 verified on PR #4: `ci` 40 s, `e2e` 3 min 15 s (NFR-RUN-005 met).
