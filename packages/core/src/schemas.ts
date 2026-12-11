@@ -132,3 +132,20 @@ export type Combination = z.infer<typeof CombinationSchema>;
 export type Measurement = z.infer<typeof MeasurementSchema>;
 export type Environment = z.infer<typeof EnvironmentSchema>;
 export type ExperimentResult = z.infer<typeof ExperimentResultSchema>;
+
+/** The part of the environment collected on the host by the bench launcher (ADR-005). */
+export const HostEnvironmentSchema = EnvironmentSchema.omit({
+	versions: true,
+	cpuCalibrationMs: true,
+});
+export type HostEnvironment = z.infer<typeof HostEnvironmentSchema>;
+
+/** First line of a partial result file (`*.partial.jsonl`), used to resume (REQ-RUN-020, -021). */
+export const PartialHeaderSchema = z.strictObject({
+	type: z.literal("header"),
+	config: ExperimentConfigSchema,
+	seed,
+	environment: EnvironmentSchema,
+	startedAt: z.iso.datetime(),
+});
+export type PartialHeader = z.infer<typeof PartialHeaderSchema>;

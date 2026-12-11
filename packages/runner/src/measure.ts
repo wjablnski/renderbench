@@ -58,7 +58,7 @@ export function pagePath({ strategy, page }: Combination): string {
  * Navigates and waits until the main content is shown (REQ-RUN-010): heading present, no skeleton left, every image
  * in the viewport loaded. Network idle is not used: Next.js link prefetches can stay pending long after the content.
  */
-async function load(page: Page, url: string): Promise<void> {
+export async function load(page: Page, url: string): Promise<void> {
 	const response = await page.goto(url);
 	if (!response?.ok()) {
 		throw new Error(`${url} returned ${response?.status() ?? "no response"}`);
