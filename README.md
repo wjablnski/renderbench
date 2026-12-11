@@ -117,6 +117,24 @@ For every strategy and page it records the JavaScript the browser downloads duri
 build (files, transferred and decoded bytes) and the client components (`"use client"`) the server-rendered page
 references in its RSC payload, split into project and framework components.
 
+## Database and upload
+
+Results are measured locally and published to the dashboard's database. The dashboard (`apps/dashboard`) exposes
+`POST /api/experiments` and `POST /api/build-stats`, protected by a bearer token; bodies are gzip-compressed JSON
+validated against the same Zod schemas as the runner. Uploading the same file twice is rejected (409).
+
+```sh
+docker compose --profile db up -d --wait postgres                       # local Postgres 18
+export DATABASE_URL=postgres://renderbench:renderbench@127.0.0.1:5432/renderbench
+pnpm --filter @renderbench/db migrate                                   # apply Drizzle migrations
+UPLOAD_TOKEN=local-token pnpm --filter @renderbench/dashboard dev       # dashboard on :3002
+RB_UPLOAD_URL=http://localhost:3002 RB_UPLOAD_TOKEN=local-token pnpm upload results/<file>.json
+```
+
+Hosted setup (needs your accounts): create a Supabase (or Neon) Postgres, run the migrations against it, deploy
+`apps/dashboard` to Vercel with `DATABASE_URL` (Supabase transaction pooler URL) and a long random `UPLOAD_TOKEN`,
+then upload with `RB_UPLOAD_URL=https://<your-dashboard>`.
+
 ## License
 
 [MIT](LICENSE)
