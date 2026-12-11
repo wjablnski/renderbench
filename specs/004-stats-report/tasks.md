@@ -10,7 +10,7 @@ Implements [design.md](design.md) on `feat/004-stats-report`. Every task ends wi
 
 ## T2 — Analysis and CSV
 
-- [ ] **Requirements:** REQ-REP-003, -004, -007
+- [x] **Requirements:** REQ-REP-003, -004, -007
 - **Work:** `analyse.ts`, `csv.ts` with unit tests.
 
 ## T3 — Markdown and HTML report, `rbench report`
