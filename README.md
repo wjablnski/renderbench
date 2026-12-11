@@ -55,6 +55,45 @@ Set the mock API's response latency (applies to every data request, no jitter):
 curl -X PUT -d '{"latencyMs":300}' http://localhost:4000/__control
 ```
 
+## Running experiments
+
+Measurements run only inside Docker (Linux timers, pinned CPUs); never on a Windows or macOS host directly. Docker with
+at least 11 CPUs available to it is needed for the default CPU sets (see `docker-compose.yml`).
+
+```sh
+pnpm bench experiments/smoke.ts          # every strategy and page once, ~1 min after the images are built
+pnpm bench experiments/thesis.ts         # the full thesis series (576 combinations × 33 rounds, about 1.5 days)
+pnpm bench experiments/thesis.ts --resume results/<file>.partial.jsonl   # continue an interrupted run
+pnpm bench check                         # identical content across strategies + throttling in effect
+```
+
+`pnpm bench` builds the images, starts `mock-api`, `test-shop` and `test-shop-ppr`, collects environment metadata
+(commit, Docker limits, host), runs the experiment in the `runner` container (Playwright + Chromium) and stops the stack.
+Results land in `results/<UTC time>-<name>.json` (never committed). While running, every finished measurement is
+appended to `results/…partial.jsonl`; pass it to `--resume` after a crash. `--strict` exits non-zero if any
+measurement failed.
+
+An experiment is a TypeScript file:
+
+```ts
+import { defineExperiment } from "@renderbench/runner";
+
+export default defineExperiment({
+	name: "my-experiment",
+	strategies: ["ssr", "ppr"],
+	pages: ["list", "product"],
+	networkProfiles: ["none", "fast-4g"],
+	cpuSlowdowns: [1, 4],
+	latenciesMs: [0, 300],
+	cacheModes: ["cold"],
+	repetitions: 10,
+	warmupRounds: 1,
+});
+```
+
+Each measurement records LCP, CLS, FCP, TTFB and (product page) INP. The method is described in
+[specs/003-runner/design.md](specs/003-runner/design.md).
+
 ## License
 
 [MIT](LICENSE)

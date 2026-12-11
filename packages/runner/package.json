@@ -1,0 +1,22 @@
+{
+	"name": "@renderbench/runner",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --no-fsModuleCache"
+	},
+	"dependencies": {
+		"@renderbench/core": "workspace:*",
+		"playwright": "1.65.2",
+		"web-vitals": "6.2.3"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

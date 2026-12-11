@@ -28,3 +28,24 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # REQ-CI-010, -011: the whole measurement path through Docker. CI results are never research data.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # GitHub runners have 4 CPUs; research runs use the compose defaults.
+      RB_CPUSET_MOCK_API: "0"
+      RB_CPUSET_TEST_SHOP: "1"
+      RB_CPUSET_TEST_SHOP_PPR: "2"
+      RB_CPUSET_RUNNER: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm bench experiments/smoke.ts --strict
+      - run: pnpm bench check

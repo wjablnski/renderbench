@@ -1,0 +1,22 @@
+{
+	"name": "@renderbench/cli",
+	"private": true,
+	"type": "module",
+	"bin": {
+		"rbench": "./src/main.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --no-fsModuleCache"
+	},
+	"dependencies": {
+		"@renderbench/core": "workspace:*",
+		"@renderbench/runner": "workspace:*"
+	},
+	"devDependencies": {
+		"@renderbench/experiments": "workspace:*",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
