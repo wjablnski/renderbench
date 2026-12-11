@@ -4,7 +4,7 @@ Implements [design.md](design.md) on `feat/004-stats-report`. Every task ends wi
 
 ## T1 — Statistical functions
 
-- [ ] **Requirements:** REQ-REP-003, -004, NFR-REP-001, -002
+- [x] **Requirements:** REQ-REP-003, -004, NFR-REP-001, -002
 - **Work:** `packages/core/src/stats.ts`, reference script, tests.
 - **Done when:** every function matches SciPy reference values (relative error ≤ 1e-6 for p-values ≥ 1e-6).
 
