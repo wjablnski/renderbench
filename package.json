@@ -10,7 +10,8 @@
 		"test": "turbo run test",
 		"start": "turbo run start",
 		"bench": "node packages/cli/src/bench.ts",
-		"report": "node packages/cli/src/main.ts report"
+		"report": "node packages/cli/src/main.ts report",
+		"upload": "node packages/cli/src/main.ts upload"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
