@@ -7,7 +7,8 @@ import { loadExperiment } from "./load-experiment.ts";
 
 const USAGE = `usage:
   rbench run <experiment file> [--resume <partial file>] [--strict]
-  rbench check`;
+  rbench check
+  rbench report <result file> [--out <directory>]`;
 
 // Defaults match the Docker environment (REQ-RUN-013).
 const urls: Urls = {
@@ -59,6 +60,10 @@ async function run(args: string[]): Promise<number> {
 async function main(argv: string[]): Promise<number> {
 	const [command, ...rest] = argv;
 	if (command === "run") return run(rest);
+	if (command === "report") {
+		const { report } = await import("./report/index.ts");
+		return report(rest);
+	}
 	if (command === "check") {
 		const { check } = await import("./check.ts");
 		return check(urls);

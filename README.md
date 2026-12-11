@@ -94,6 +94,19 @@ export default defineExperiment({
 Each measurement records LCP, CLS, FCP, TTFB and (product page) INP. The method is described in
 [specs/003-runner/design.md](specs/003-runner/design.md).
 
+## Reports
+
+```sh
+pnpm report results/<file>.json            # writes results/<file>-report/{report.md,report.html,measurements.csv}
+pnpm report results/<file>.json --out dir  # choose the output directory (must not exist yet)
+```
+
+For every condition (page × network × CPU × API latency × cache) and metric, the report lists per strategy n, failed
+loads, median with a bootstrap 95 % confidence interval, p75 and IQR, then a Kruskal–Wallis test and pairwise
+Mann–Whitney U tests (Holm-corrected) with Cliff's delta. A "How to read this report" section explains each number in
+plain language. `measurements.csv` holds every raw measurement for analysis in R, Python or a spreadsheet. The
+statistics are checked against SciPy ([packages/core/scripts/reference-stats.py](packages/core/scripts/reference-stats.py)).
+
 ## License
 
 [MIT](LICENSE)
