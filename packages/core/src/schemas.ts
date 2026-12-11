@@ -171,3 +171,63 @@ export const BuildStatsSchema = z.strictObject({
 	),
 });
 export type BuildStats = z.infer<typeof BuildStatsSchema>;
+
+// Generic URL mode (feature 008): any http(s) pages instead of strategies × pages.
+
+const httpUrl = z.url({ protocol: /^https?$/ });
+
+export const UrlExperimentConfigSchema = z.strictObject({
+	name: ExperimentConfigSchema.shape.name,
+	urls: dimension(httpUrl),
+	networkProfiles: dimension(z.enum(NETWORK_PROFILES)),
+	cpuSlowdowns: dimension(z.number().min(1)),
+	cacheModes: dimension(z.enum(CACHE_MODES)),
+	repetitions: z.int().min(1),
+	warmupRounds: z.int().min(0),
+	seed: seed.optional(),
+});
+
+export const UrlConditionSchema = z.strictObject({
+	url: httpUrl,
+	networkProfile: z.enum(NETWORK_PROFILES),
+	cpuSlowdown: z.number().min(1),
+	cacheMode: z.enum(CACHE_MODES),
+});
+
+const { combination: _, ...urlMeasurementBase } = measurementBase;
+
+export const UrlMeasurementSchema = z.union([
+	z.strictObject({
+		...urlMeasurementBase,
+		condition: UrlConditionSchema,
+		metrics: MeasurementSchema.options[0].shape.metrics,
+	}),
+	z.strictObject({
+		...urlMeasurementBase,
+		condition: UrlConditionSchema,
+		error: z.string().min(1),
+	}),
+]);
+
+export const UrlResultSchema = z.strictObject({
+	schemaVersion: z.literal(1),
+	kind: z.literal("urls"),
+	config: UrlExperimentConfigSchema,
+	seed,
+	startedAt: z.iso.datetime(),
+	finishedAt: z.iso.datetime(),
+	environment: z.strictObject({
+		host: EnvironmentSchema.shape.host,
+		versions: EnvironmentSchema.shape.versions.omit({
+			next: true,
+			react: true,
+		}),
+		cpuCalibrationMs: EnvironmentSchema.shape.cpuCalibrationMs,
+	}),
+	measurements: z.array(UrlMeasurementSchema),
+});
+
+export type UrlExperimentConfig = z.infer<typeof UrlExperimentConfigSchema>;
+export type UrlCondition = z.infer<typeof UrlConditionSchema>;
+export type UrlMeasurement = z.infer<typeof UrlMeasurementSchema>;
+export type UrlResult = z.infer<typeof UrlResultSchema>;

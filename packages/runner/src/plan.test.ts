@@ -1,7 +1,8 @@
 import type { ExperimentConfig } from "@renderbench/core";
 import { describe, expect, test } from "vitest";
 import { defineExperiment } from "./experiment.ts";
-import { combinations, generateSeed, plan } from "./plan.ts";
+import { combinations, generateSeed, plan, rounds } from "./plan.ts";
+import { urlConditions } from "./urls.ts";
 
 const config = defineExperiment({
 	name: "test",
@@ -76,4 +77,27 @@ test("generateSeed returns a 32-bit unsigned integer", () => {
 	expect(Number.isInteger(seed)).toBe(true);
 	expect(seed).toBeGreaterThanOrEqual(0);
 	expect(seed).toBeLessThanOrEqual(0xffff_ffff);
+});
+
+describe("URL mode plan (REQ-URL-002)", () => {
+	test("every URL and condition once per round, warm-up first", () => {
+		const conditions = urlConditions({
+			name: "u",
+			urls: ["https://a.test/", "https://b.test/"],
+			networkProfiles: ["none", "fast-4g"],
+			cpuSlowdowns: [1],
+			cacheModes: ["cold"],
+			repetitions: 2,
+			warmupRounds: 1,
+		});
+		expect(conditions).toHaveLength(4);
+		const steps = rounds(conditions, { warmupRounds: 1, repetitions: 2 }, 42);
+		expect(steps).toHaveLength(12);
+		expect(steps.filter((s) => s.warmup)).toHaveLength(4);
+		for (const r of [0, 1, 2]) {
+			expect(
+				new Set(steps.filter((s) => s.round === r).map((s) => s.item)),
+			).toEqual(new Set(conditions));
+		}
+	});
 });
