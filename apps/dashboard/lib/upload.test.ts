@@ -83,7 +83,8 @@ describe("without a database", () => {
 	});
 });
 
-const url = process.env.DATABASE_URL;
+// Its own database: these tests empty the tables (see packages/db/src/save.test.ts).
+const url = process.env.TEST_DATABASE_URL;
 describe.skipIf(!url)("with Postgres", () => {
 	const { db, close } = connect(url ?? "");
 	const handler = uploadHandler(ExperimentResultSchema, saveExperiment, {

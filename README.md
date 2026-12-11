@@ -164,6 +164,13 @@ UPLOAD_TOKEN=local-token pnpm --filter @renderbench/dashboard dev       # dashbo
 RB_UPLOAD_URL=http://localhost:3002 RB_UPLOAD_TOKEN=local-token pnpm upload results/<file>.json
 ```
 
+The database integration tests empty their tables, so they run only against a separate database:
+
+```sh
+docker compose exec postgres createdb -U renderbench renderbench_test
+TEST_DATABASE_URL=postgres://renderbench:renderbench@127.0.0.1:5432/renderbench_test pnpm test
+```
+
 Hosted setup (needs your accounts): create a Supabase (or Neon) Postgres, run the migrations against it, deploy
 `apps/dashboard` to Vercel with `DATABASE_URL` (Supabase transaction pooler URL) and a long random `UPLOAD_TOKEN`,
 then upload with `RB_UPLOAD_URL=https://<your-dashboard>`.

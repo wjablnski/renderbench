@@ -13,12 +13,11 @@ import { connect } from "./client.ts";
 import { migrateDatabase } from "./migrate.ts";
 import { DuplicateUploadError, saveExperiment } from "./save.ts";
 
-// Integration tests against a real Postgres (NFR-DB-001). CI provides DATABASE_URL; locally:
-// docker compose --profile db up -d --wait postgres
-// DATABASE_URL=postgres://renderbench:renderbench@127.0.0.1:5432/renderbench
-const url = process.env.DATABASE_URL;
+// Integration tests against a real Postgres (NFR-DB-001). They empty the tables, so they use their own database,
+// never DATABASE_URL. CI provides TEST_DATABASE_URL; locally see README § Database and upload.
+const url = process.env.TEST_DATABASE_URL;
 if (!url)
-	console.warn("DATABASE_URL not set: database integration tests skipped");
+	console.warn("TEST_DATABASE_URL not set: database integration tests skipped");
 
 describe.skipIf(!url)("saveExperiment", () => {
 	const { db, close } = connect(url ?? "");
