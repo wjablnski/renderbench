@@ -50,7 +50,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T5 — Run loop, result file and `rbench run`
 
-- [ ] **Requirements:** REQ-CFG-002, -004, -005, REQ-RUN-001, -003, -012, -013, -020, -023, REQ-RES-001, -002,
+- [x] **Requirements:** REQ-CFG-002, -004, -005, REQ-RUN-001, -003, -012, -013, -020, -023, REQ-RES-001, -002,
       REQ-CLI-001
 - **Depends on:** T4
 - **Work:** `run.ts` (health check, browser per round, partial JSONL appends, progress and ETA, final file with `wx`);
@@ -64,7 +64,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T6 — Resume
 
-- [ ] **Requirements:** REQ-RUN-021, -022
+- [x] **Requirements:** REQ-RUN-021, -022
 - **Depends on:** T5
 - **Work:** `--resume <partial>`: read the header, compare config, seed and environment fingerprint, list differences,
   replay warm-ups, continue at `max(index) + 1`, append a `resume` marker.
@@ -74,7 +74,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T7 — Environment metadata and `pnpm bench`
 
-- [ ] **Requirements:** REQ-ENV-002, REQ-RES-003, -004
+- [x] **Requirements:** REQ-ENV-002, REQ-RES-003, -004
 - **Depends on:** T5
 - **Work:** host launcher `packages/cli/src/bench.ts` (git SHA and dirty flag with warning, Docker version and info,
   `docker inspect` per service, host CPU, RAM, OS, compose build/up/run/down) passing `RB_ENVIRONMENT`; runner-side
@@ -85,7 +85,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T8 — `rbench check`
 
-- [ ] **Requirements:** REQ-CLI-002, REQ-CI-011
+- [x] **Requirements:** REQ-CLI-002, REQ-CI-011
 - **Depends on:** T4
 - **Work:** compare `main` text and viewport screenshot hash across the six strategies for list page 1, list page 2 and
   product 1; `/ssg` under `slow-3g` must reach TTFB ≥ 2 s.
@@ -94,7 +94,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T9 — CI end-to-end job
 
-- [ ] **Requirements:** REQ-CI-010, -011, NFR-RUN-005
+- [x] **Requirements:** REQ-CI-010, -011, NFR-RUN-005
 - **Depends on:** T7, T8
 - **Work:** `e2e` job in `.github/workflows/ci.yml`: install, `pnpm bench experiments/smoke.ts --strict`,
   `rbench check`, compose down.
@@ -103,7 +103,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T10 — Close the feature
 
-- [ ] **Requirements:** constitution §5.5, NFR-RUN-006
+- [x] **Requirements:** constitution §5.5, NFR-RUN-006
 - **Depends on:** T6, T9
 - **Work:** re-check the PPR versus RSC-streaming server time in the Linux containers (deferred from 002) and record it
   in the PR; README section on running experiments; collect shortcut markers (`ponytail-debt`) into "Known shortcuts";
@@ -113,4 +113,11 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## Known shortcuts
 
-Filled in by T10.
+Collected with `ponytail-debt` on 2026-12-11: no new `ponytail:` markers in 003 (the three from 002 still stand).
+Limits of this feature are logged as implementation decisions in [design.md](design.md#implementation-decisions);
+the important one is D7 (CDP latency is a minimum, so it hides server time under throttled profiles).
+
+Not verified:
+
+- T8: the negative case (check fails when one strategy's markup is changed) was not run; only the passing case.
+- T9: CI duration (NFR-RUN-005, under 10 min) is measured on the PR's first run.
