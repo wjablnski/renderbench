@@ -14,3 +14,7 @@ catalog:
   "@types/node": 26.6.11
   typescript: 7.0.2
   vitest: 5.1.2
+
+# esbuild (via drizzle-kit) works from its platform package; its postinstall is not needed.
+allowBuilds:
+  esbuild: false

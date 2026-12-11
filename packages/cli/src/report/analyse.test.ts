@@ -1,8 +1,8 @@
 import { ExperimentResultSchema } from "@renderbench/core";
+import { fixtureResult } from "@renderbench/core/fixture";
 import { expect, test } from "vitest";
 import { analyse } from "./analyse.ts";
 import { toCsv } from "./csv.ts";
-import { fixtureResult } from "./fixture.ts";
 
 const result = ExperimentResultSchema.parse(fixtureResult());
 
