@@ -67,7 +67,7 @@ export function parseUrlArgs(
 			};
 }
 
-const METRICS = ["lcp", "fcp", "ttfb", "cls"] as const;
+const METRICS = ["lcp", "fcp", "ttfb", "cls", "tbt"] as const;
 
 /** Median (IQR) per URL and condition, as printed after a run (REQ-URL-005). */
 export function summaryLines(result: UrlResult): string[] {

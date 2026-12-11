@@ -37,6 +37,7 @@ export function fixtureResult(n = 6): ExperimentResult {
 						fcp: 90 + slow + round,
 						ttfb: 10 + slow + round,
 						inp: round % 2 === 0 ? null : 16,
+						tbt: strategy === "csr" ? 120 + round : 0,
 					},
 				});
 			}

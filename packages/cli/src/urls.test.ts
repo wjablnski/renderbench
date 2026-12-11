@@ -82,7 +82,7 @@ test("summaryLines: median and IQR per condition, failures counted", () => {
 	const measurements = [100, 200, 300].map((lcp, index) => ({
 		...base,
 		index,
-		metrics: { lcp, fcp: 50, ttfb: 10, cls: 0, inp: null },
+		metrics: { lcp, fcp: 50, ttfb: 10, cls: 0, inp: null, tbt: null },
 	}));
 	const lines = summaryLines({
 		config: {
@@ -95,6 +95,6 @@ test("summaryLines: median and IQR per condition, failures counted", () => {
 	} as unknown as UrlResult);
 	expect(lines).toEqual([
 		"https://a.test/  none, cpu 1×, cold",
-		"  n = 3, failed 1; LCP 200 ms (IQR 100 ms); FCP 50 ms (IQR 0 ms); TTFB 10 ms (IQR 0 ms); CLS 0.000 (IQR 0.000)",
+		"  n = 3, failed 1; LCP 200 ms (IQR 100 ms); FCP 50 ms (IQR 0 ms); TTFB 10 ms (IQR 0 ms); CLS 0.000 (IQR 0.000); TBT —",
 	]);
 });

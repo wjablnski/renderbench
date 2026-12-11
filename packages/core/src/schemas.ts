@@ -71,6 +71,8 @@ export const MeasurementSchema = z.union([
 			fcp: metric,
 			ttfb: metric,
 			inp: metric,
+			// Total Blocking Time (feature 009); files measured before it have no value.
+			tbt: metric.default(null),
 		}),
 	}),
 	z.strictObject({ ...measurementBase, error: z.string().min(1) }),

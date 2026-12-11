@@ -21,12 +21,15 @@ export type Metrics = {
 	fcp: number | null;
 	ttfb: number | null;
 	inp: number | null;
+	tbt: number | null;
 };
 export type Outcome = { metrics: Metrics } | { error: string };
 
 declare global {
 	interface Window {
 		__rbMetrics: Partial<Record<keyof Metrics, number>>;
+		/** Long tasks as [startTime, duration] (feature 009). */
+		__rbLongTasks: [number, number][];
 	}
 }
 
@@ -45,7 +48,54 @@ const INSTRUMENTATION = `${readFileSync(join(webVitalsDist, "web-vitals.iife.js"
 	webVitals.onFCP(record, options);
 	webVitals.onTTFB(record, options);
 	webVitals.onINP(record, options);
+	const longTasks = (window.__rbLongTasks = []);
+	new PerformanceObserver((list) => {
+		for (const task of list.getEntries()) longTasks.push([task.startTime, task.duration]);
+	}).observe({ type: "longtask", buffered: true });
 })();`;
+
+/** Main thread considered idle after the load event and this long without a long task (feature 009). */
+export const QUIET_MS = 500;
+
+/**
+ * Waits until the page is idle: the load event has ended (all scripts fetched and run) and no long task ended in the
+ * last QUIET_MS. A simplified Lighthouse TTI: hydration after the content is shown is included (009 design D1).
+ */
+async function settled(page: Page): Promise<void> {
+	await page.waitForFunction(
+		(quiet) => {
+			const [navigation] = performance.getEntriesByType(
+				"navigation",
+			) as PerformanceNavigationTiming[];
+			const loaded = navigation?.loadEventEnd ?? 0;
+			if (loaded === 0) return false;
+			const lastTask = Math.max(
+				0,
+				...window.__rbLongTasks.map(([start, duration]) => start + duration),
+			);
+			return performance.now() - Math.max(loaded, lastTask) >= quiet;
+		},
+		QUIET_MS,
+		{ polling: POLL_MS },
+	);
+}
+
+/**
+ * Total Blocking Time from FCP to idle, as Lighthouse counts it: the part of each long task after FCP beyond 50 ms.
+ * Null without FCP.
+ */
+export function totalBlockingTime(
+	longTasks: readonly (readonly [number, number])[],
+	fcp: number | undefined,
+): number | null {
+	if (fcp === undefined) return null;
+	return longTasks.reduce((sum, [start, duration]) => {
+		const end = start + duration;
+		return end <= fcp
+			? sum
+			: sum + Math.max(0, end - Math.max(start, fcp) - 50);
+	}, 0);
+}
 
 // The shop's ErrorState; scoped to <main> because Next.js's route announcer also has role="alert".
 const ERROR_STATE = 'main [role="alert"]';
@@ -151,6 +201,13 @@ async function steps(
 	await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
 
 	await ready(page, url);
+	await settled(page);
+	// Before the interaction: its own long task belongs to INP, not to loading.
+	const { longTasks, fcp } = await page.evaluate(() => ({
+		longTasks: window.__rbLongTasks,
+		fcp: window.__rbMetrics.fcp,
+	}));
+	const tbt = totalBlockingTime(longTasks, fcp);
 	await interact?.(page);
 
 	const reported = await page.evaluate(() => window.__rbMetrics);
@@ -160,6 +217,7 @@ async function steps(
 		fcp: reported.fcp ?? null,
 		ttfb: reported.ttfb ?? null,
 		inp: reported.inp ?? null,
+		tbt,
 	};
 }
 

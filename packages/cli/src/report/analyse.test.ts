@@ -43,12 +43,12 @@ test("is deterministic (seeded bootstrap)", () => {
 test("CSV has one quoted-as-needed row per measurement", () => {
 	const lines = toCsv(result.measurements).split("\r\n");
 	expect(lines[0]).toBe(
-		"index,round,position,startedAt,durationMs,strategy,page,networkProfile,cpuSlowdown,latencyMs,cacheMode,lcp,cls,fcp,ttfb,inp,error",
+		"index,round,position,startedAt,durationMs,strategy,page,networkProfile,cpuSlowdown,latencyMs,cacheMode,lcp,cls,fcp,ttfb,inp,tbt,error",
 	);
 	expect(toCsv(result.measurements)).toContain(
 		'"timeout, ""slow""\nsecond line"\r\n',
 	);
 	expect(lines[2]).toBe(
-		"1,0,1,2026-12-11T10:00:00.000Z,1000,ssg,product,none,1,300,cold,100,0,90,10,,",
+		"1,0,1,2026-12-11T10:00:00.000Z,1000,ssg,product,none,1,300,cold,100,0,90,10,,0,",
 	);
 });

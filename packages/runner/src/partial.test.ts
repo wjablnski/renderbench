@@ -54,7 +54,7 @@ const measurement = (index: number): Measurement => ({
 		latencyMs: 0,
 		cacheMode: "cold",
 	},
-	metrics: { lcp: 1, cls: 0, fcp: 1, ttfb: 1, inp: null },
+	metrics: { lcp: 1, cls: 0, fcp: 1, ttfb: 1, inp: null, tbt: 0 },
 });
 
 function partialFile(...extra: string[]): string {
