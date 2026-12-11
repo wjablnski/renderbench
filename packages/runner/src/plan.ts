@@ -47,28 +47,36 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /**
- * Warm-up rounds first, then measured rounds; each round is every combination once, in an order
- * shuffled by a PRNG seeded from the experiment seed and the round number (REQ-RUN-001, -002).
+ * Warm-up rounds first, then measured rounds; each round is every item once, in an order shuffled by a PRNG
+ * seeded from the experiment seed and the round number (REQ-RUN-001, -002; shared with URL mode, REQ-URL-002).
  */
-export function plan(
-	config: ExperimentConfig,
+export function rounds<T>(
+	items: readonly T[],
+	{ warmupRounds, repetitions }: { warmupRounds: number; repetitions: number },
 	seed: number,
-): PlannedMeasurement[] {
-	const all = combinations(config);
-	const rounds = config.warmupRounds + config.repetitions;
-	const result: PlannedMeasurement[] = [];
-	for (let round = 0; round < rounds; round++) {
-		shuffled(all, mulberry32(seed + round)).forEach((combination, position) => {
+): (Omit<PlannedMeasurement, "combination"> & { item: T })[] {
+	const result: (Omit<PlannedMeasurement, "combination"> & { item: T })[] = [];
+	for (let round = 0; round < warmupRounds + repetitions; round++) {
+		shuffled(items, mulberry32(seed + round)).forEach((item, position) => {
 			result.push({
 				index: result.length,
 				round,
 				position,
-				warmup: round < config.warmupRounds,
-				combination,
+				warmup: round < warmupRounds,
+				item,
 			});
 		});
 	}
 	return result;
+}
+
+export function plan(
+	config: ExperimentConfig,
+	seed: number,
+): PlannedMeasurement[] {
+	return rounds(combinations(config), config, seed).map(
+		({ item, ...step }) => ({ ...step, combination: item }),
+	);
 }
 
 export function generateSeed(): number {

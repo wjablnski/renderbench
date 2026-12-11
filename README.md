@@ -94,6 +94,36 @@ export default defineExperiment({
 Each measurement records LCP, CLS, FCP, TTFB and (product page) INP. The method is described in
 [specs/003-runner/design.md](specs/003-runner/design.md).
 
+## Measuring your own pages
+
+The generic URL mode measures any `http(s)` pages, not just this repo's test shop. It uses the same methodology:
+
+- warm-up rounds and a seeded random order in each round,
+- a fresh browser context for every load,
+- CDP network and CPU throttling,
+- the same web-vitals instrumentation.
+
+```sh
+pnpm urls https://example.com/ https://example.com/about --network none --network fast-4g --repetitions 10
+# or inside the pinned runner image (no test shop needed):
+docker compose --profile runner run --rm --no-deps runner urls https://example.com/ --network slow-3g
+```
+
+Flags you can repeat: `--network none|fast-4g|slow-3g`, `--cpu <slowdown>`, `--cache cold|warm`. Single-value flags:
+`--repetitions` (default 5), `--warmup` (default 1), `--seed` and `--name`.
+
+The command prints the median and IQR of LCP, FCP, TTFB and CLS for each URL and condition. It also writes
+`results/<stamp>-<name>.json` (`kind: "urls"`).
+
+A page counts as loaded when:
+
+- the `load` event fired and the response was 2xx,
+- the first LCP candidate was reported,
+- 1 s more has passed.
+
+INP is not measured, because a scripted click on an unknown page could navigate away. On the host, the first run needs
+`pnpm --filter @renderbench/runner exec playwright install chromium`.
+
 ## Reports
 
 ```sh

@@ -61,7 +61,7 @@ export async function checkServices(urls: Urls): Promise<void> {
 	}
 }
 
-const fileStamp = (date: Date) =>
+export const fileStamp = (date: Date) =>
 	date
 		.toISOString()
 		.replace(/\.\d+Z$/, "Z")

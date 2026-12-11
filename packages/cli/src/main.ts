@@ -10,7 +10,8 @@ const USAGE = `usage:
   rbench check
   rbench build-stats
   rbench upload <result or build-stats file>
-  rbench report <result file> [--out <directory>]`;
+  rbench report <result file> [--out <directory>]
+  rbench urls <url>... [--network <p>]... [--cpu <n>]... [--cache <m>]... [--repetitions <n>] [--warmup <n>] [--seed <n>] [--name <name>]`;
 
 // Defaults match the Docker environment (REQ-RUN-013).
 const urls: Urls = {
@@ -65,6 +66,10 @@ async function main(argv: string[]): Promise<number> {
 	if (command === "report") {
 		const { report } = await import("./report/index.ts");
 		return report(rest);
+	}
+	if (command === "urls") {
+		const { urls: measureUrls } = await import("./urls.ts");
+		return measureUrls(rest);
 	}
 	if (command === "upload") {
 		const { upload } = await import("./upload.ts");

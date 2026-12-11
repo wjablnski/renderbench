@@ -15,7 +15,7 @@ const shopRequire = createRequire(
 );
 
 /** Median time of a fixed JS workload in an unthrottled page (ADR-004); recorded, never used to adjust data. */
-async function cpuCalibrationMs(browser: Browser): Promise<number> {
+export async function cpuCalibrationMs(browser: Browser): Promise<number> {
 	const page = await browser.newPage();
 	try {
 		const runs: number[] = [];
@@ -37,6 +37,16 @@ async function cpuCalibrationMs(browser: Browser): Promise<number> {
 	}
 }
 
+/** Measuring tool versions; shared with URL mode (008), which has no shop versions to record. */
+export const toolVersions = (browser: Browser) => ({
+	node: process.versions.node,
+	playwright: version(require.resolve("playwright/package.json")),
+	chromium: browser.version(),
+	webVitals: version(
+		join(dirname(require.resolve("web-vitals")), "../package.json"),
+	),
+});
+
 export async function collectEnvironment(
 	host: HostEnvironment,
 	browser: Browser,
@@ -44,14 +54,9 @@ export async function collectEnvironment(
 	return {
 		...host,
 		versions: {
-			node: process.versions.node,
+			...toolVersions(browser),
 			next: version(shopRequire.resolve("next/package.json")),
 			react: version(shopRequire.resolve("react/package.json")),
-			playwright: version(require.resolve("playwright/package.json")),
-			chromium: browser.version(),
-			webVitals: version(
-				join(dirname(require.resolve("web-vitals")), "../package.json"),
-			),
 		},
 		cpuCalibrationMs: await cpuCalibrationMs(browser),
 	};

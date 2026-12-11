@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import type { Combination } from "@renderbench/core";
+import type { Combination, UrlCondition } from "@renderbench/core";
 import {
 	type Browser,
 	type BrowserContext,
@@ -84,10 +84,49 @@ export async function load(page: Page, url: string): Promise<void> {
 	}
 }
 
+// Generic pages (REQ-URL-003): the first LCP candidate plus a fixed settle for later, larger candidates.
+const SETTLE_MS = 1_000;
+
+/** Ready check for arbitrary pages: `load` fired, 2xx, a first LCP candidate, then a settle time (008 design D2). */
+export async function loadAny(page: Page, url: string): Promise<void> {
+	const response = await page.goto(url, { waitUntil: "load" });
+	if (!response?.ok()) {
+		throw new Error(`${url} returned ${response?.status() ?? "no response"}`);
+	}
+	await page.waitForFunction(() => window.__rbMetrics.lcp !== undefined, null, {
+		polling: POLL_MS,
+	});
+	// shortcut: fixed settle instead of watching for new LCP candidates, upgrade if late heroes are missed
+	await page.waitForTimeout(SETTLE_MS);
+}
+
+type Conditions = Pick<
+	Combination,
+	"networkProfile" | "cpuSlowdown" | "cacheMode"
+>;
+type Steps = {
+	ready: (page: Page, url: string) => Promise<void>;
+	interact?: (page: Page) => Promise<void>;
+};
+
+async function addToCart(page: Page): Promise<void> {
+	await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+	await page
+		.waitForFunction(() => window.__rbMetrics.inp !== undefined, null, {
+			polling: POLL_MS,
+			timeout: INP_WAIT_MS,
+		})
+		.catch((error: unknown) => {
+			// No INP entry is recorded as a missing metric (null), not a failed measurement.
+			if (!(error instanceof errors.TimeoutError)) throw error;
+		});
+}
+
 async function steps(
 	context: BrowserContext,
 	url: string,
-	{ page: kind, networkProfile, cpuSlowdown, cacheMode }: Combination,
+	{ networkProfile, cpuSlowdown, cacheMode }: Conditions,
+	{ ready, interact }: Steps,
 ): Promise<Metrics> {
 	context.setDefaultTimeout(MEASUREMENT_BUDGET_MS);
 	await context.addInitScript(INSTRUMENTATION);
@@ -95,7 +134,7 @@ async function steps(
 	if (cacheMode === "warm") {
 		// Priming load, unthrottled and not recorded; the measured load reuses the context's cache (REQ-RUN-005).
 		const priming = await context.newPage();
-		await load(priming, url);
+		await ready(priming, url);
 		await priming.close();
 	}
 
@@ -111,22 +150,8 @@ async function steps(
 	}
 	await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
 
-	await load(page, url);
-
-	if (kind === "product") {
-		await page
-			.getByRole("button", { name: "Add to cart", exact: true })
-			.click();
-		await page
-			.waitForFunction(() => window.__rbMetrics.inp !== undefined, null, {
-				polling: POLL_MS,
-				timeout: INP_WAIT_MS,
-			})
-			.catch((error: unknown) => {
-				// No INP entry is recorded as a missing metric (null), not a failed measurement.
-				if (!(error instanceof errors.TimeoutError)) throw error;
-			});
-	}
+	await ready(page, url);
+	await interact?.(page);
 
 	const reported = await page.evaluate(() => window.__rbMetrics);
 	return {
@@ -138,11 +163,29 @@ async function steps(
 	};
 }
 
-/** One measurement in a fresh browser context (REQ-RUN-004…-011); failures are returned, never thrown. */
-export async function measure(
+/** One measurement of the test shop (REQ-RUN-004…-011); failures are returned, never thrown. */
+export const measure = (
 	browser: Browser,
 	url: string,
 	combination: Combination,
+): Promise<Outcome> =>
+	measureWith(browser, url, combination, {
+		ready: load,
+		interact: combination.page === "product" ? addToCart : undefined,
+	});
+
+/** One measurement of an arbitrary page (REQ-URL-002, -003); no interaction, so INP stays null. */
+export const measureUrl = (
+	browser: Browser,
+	condition: UrlCondition,
+): Promise<Outcome> =>
+	measureWith(browser, condition.url, condition, { ready: loadAny });
+
+async function measureWith(
+	browser: Browser,
+	url: string,
+	conditions: Conditions,
+	how: Steps,
 ): Promise<Outcome> {
 	let context: BrowserContext | undefined;
 	let timer: NodeJS.Timeout | undefined;
@@ -161,7 +204,10 @@ export async function measure(
 			deviceScaleFactor: 1,
 		});
 		return {
-			metrics: await Promise.race([steps(context, url, combination), timeout]),
+			metrics: await Promise.race([
+				steps(context, url, conditions, how),
+				timeout,
+			]),
 		};
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : String(error) };
