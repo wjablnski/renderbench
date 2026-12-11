@@ -74,6 +74,7 @@ export async function getSamples(
 			ttfb: measurements.ttfb,
 			cls: measurements.cls,
 			inp: measurements.inp,
+			tbt: measurements.tbt,
 		})
 		.from(measurements)
 		.innerJoin(runs, eq(runs.id, measurements.runId))

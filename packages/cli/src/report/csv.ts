@@ -17,6 +17,7 @@ const COLUMNS = [
 	"fcp",
 	"ttfb",
 	"inp",
+	"tbt",
 	"error",
 ] as const;
 
@@ -45,6 +46,7 @@ export function toCsv(measurements: readonly Measurement[]): string {
 			fcp: metrics?.fcp,
 			ttfb: metrics?.ttfb,
 			inp: metrics?.inp,
+			tbt: metrics?.tbt,
 			error: "error" in m ? m.error : undefined,
 		};
 		return COLUMNS.map((column) => field(row[column])).join(",");

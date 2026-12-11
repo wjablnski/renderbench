@@ -91,8 +91,11 @@ export default defineExperiment({
 });
 ```
 
-Each measurement records LCP, CLS, FCP, TTFB and (product page) INP. The method is described in
-[specs/003-runner/design.md](specs/003-runner/design.md).
+Each measurement records LCP, CLS, FCP and TTFB, INP on the product page, and Total Blocking Time (TBT). TBT is counted
+the way Lighthouse counts it, from long tasks between FCP and idle. Idle means the load event has ended and no long task
+has run for 500 ms. This includes hydration that runs after the content is shown. The interaction for INP happens only
+after idle. The method is described in [specs/003-runner/design.md](specs/003-runner/design.md) and
+[specs/009-tbt/design.md](specs/009-tbt/design.md).
 
 ## Measuring your own pages
 

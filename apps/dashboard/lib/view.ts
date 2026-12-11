@@ -12,7 +12,7 @@ import {
 	type Strategy,
 } from "@renderbench/core";
 
-export const METRICS = ["lcp", "fcp", "ttfb", "cls", "inp"] as const;
+export const METRICS = ["lcp", "fcp", "ttfb", "cls", "inp", "tbt"] as const;
 export type Metric = (typeof METRICS)[number];
 
 export const METRIC_LABELS: Record<Metric, string> = {
@@ -21,6 +21,7 @@ export const METRIC_LABELS: Record<Metric, string> = {
 	ttfb: "TTFB — Time to First Byte",
 	cls: "CLS — Cumulative Layout Shift",
 	inp: "INP — Interaction to Next Paint",
+	tbt: "TBT — Total Blocking Time",
 };
 
 /** One measurement with its combination, as read from the database. */

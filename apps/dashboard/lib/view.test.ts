@@ -35,6 +35,7 @@ const sample = (over: Partial<Sample>): Sample => ({
 	ttfb: 10,
 	cls: 0,
 	inp: null,
+	tbt: null,
 	...over,
 });
 

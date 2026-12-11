@@ -73,6 +73,7 @@ export const measurements = pgTable(
 		fcp: doublePrecision(),
 		ttfb: doublePrecision(),
 		inp: doublePrecision(),
+		tbt: doublePrecision(),
 		error: text(),
 	},
 	(t) => [index().on(t.runId)],

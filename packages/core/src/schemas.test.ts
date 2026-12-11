@@ -4,6 +4,7 @@ import {
 	ExperimentConfigSchema,
 	type ExperimentResult,
 	ExperimentResultSchema,
+	MeasurementSchema,
 } from "./schemas.ts";
 
 const config: ExperimentConfig = {
@@ -101,7 +102,7 @@ describe("ExperimentResultSchema", () => {
 				startedAt: "2026-12-04T10:00:01.000Z",
 				durationMs: 1200,
 				combination,
-				metrics: { lcp: 300, cls: 0, fcp: 250, ttfb: 20, inp: null },
+				metrics: { lcp: 300, cls: 0, fcp: 250, ttfb: 20, inp: null, tbt: 0 },
 			},
 			{
 				index: 1,
@@ -131,4 +132,24 @@ describe("ExperimentResultSchema", () => {
 				.success,
 		).toBe(false);
 	});
+});
+
+test("TBT is optional in files measured before feature 009 and parses as null", () => {
+	const parsed = MeasurementSchema.parse({
+		index: 0,
+		round: 0,
+		position: 0,
+		startedAt: "2026-12-04T10:00:01.000Z",
+		durationMs: 1,
+		combination: {
+			strategy: "ssr",
+			page: "list",
+			networkProfile: "none",
+			cpuSlowdown: 1,
+			latencyMs: 0,
+			cacheMode: "cold",
+		},
+		metrics: { lcp: 1, cls: 0, fcp: 1, ttfb: 1, inp: null },
+	});
+	expect("metrics" in parsed && parsed.metrics.tbt).toBe(null);
 });

@@ -11,7 +11,7 @@ import {
 	summarize,
 } from "@renderbench/core";
 
-export const METRICS = ["lcp", "fcp", "ttfb", "cls", "inp"] as const;
+export const METRICS = ["lcp", "fcp", "ttfb", "cls", "inp", "tbt"] as const;
 export type Metric = (typeof METRICS)[number];
 
 export type Condition = Omit<Combination, "strategy">;

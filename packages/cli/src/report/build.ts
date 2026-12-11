@@ -8,6 +8,7 @@ const METRIC_NAMES: Record<Metric, string> = {
 	ttfb: "TTFB — Time to First Byte (ms)",
 	cls: "CLS — Cumulative Layout Shift (unitless)",
 	inp: "INP — Interaction to Next Paint (ms)",
+	tbt: "TBT — Total Blocking Time, FCP to idle (ms)",
 };
 
 const value = (metric: Metric, v: number) =>
