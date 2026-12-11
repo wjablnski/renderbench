@@ -6,7 +6,7 @@
 
 ## T2 — Dashboard app with upload route handlers
 
-- [ ] **Requirements:** REQ-UP-001, -002, -003, NFR-DB-001
+- [x] **Requirements:** REQ-UP-001, -002, -003, NFR-DB-001
 
 ## T3 — `rbench upload`, CI Postgres, README
 

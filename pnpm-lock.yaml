@@ -219,6 +219,43 @@ importers:
         specifier: 2.11.13
         version: 2.11.13
 
+  apps/dashboard:
+    dependencies:
+      '@renderbench/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@renderbench/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      next:
+        specifier: 'catalog:'
+        version: 16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(postgres@4.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
+
   apps/mock-api:
     dependencies:
       '@renderbench/core':

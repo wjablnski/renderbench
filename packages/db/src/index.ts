@@ -1,5 +1,4 @@
 export { connect, type Db } from "./client.ts";
-export { migrateDatabase } from "./migrate.ts";
 export {
 	contentHash,
 	DuplicateUploadError,

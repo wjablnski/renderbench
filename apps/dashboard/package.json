@@ -1,0 +1,27 @@
+{
+	"name": "@renderbench/dashboard",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "next dev -p 3002",
+		"build": "next build",
+		"start": "next start -p 3002",
+		"typecheck": "next typegen && tsc --noEmit",
+		"test": "vitest run --no-fsModuleCache"
+	},
+	"dependencies": {
+		"@renderbench/core": "workspace:*",
+		"@renderbench/db": "workspace:*",
+		"next": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:",
+		"drizzle-orm": "0.45.4"
+	}
+}
