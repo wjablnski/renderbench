@@ -67,3 +67,19 @@ services:
       mock-api: { condition: service_healthy }
       test-shop: { condition: service_healthy }
       test-shop-ppr: { condition: service_healthy }
+
+  # Local database for the dashboard and uploads (006). Not part of measurements: started only with
+  # `docker compose --profile db up -d --wait postgres`.
+  postgres:
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    profiles: [db]
+    environment:
+      POSTGRES_USER: renderbench
+      POSTGRES_PASSWORD: renderbench
+      POSTGRES_DB: renderbench
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "renderbench"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

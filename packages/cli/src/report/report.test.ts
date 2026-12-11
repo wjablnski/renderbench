@@ -1,10 +1,10 @@
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fixtureResult } from "@renderbench/core/fixture";
 import { expect, test } from "vitest";
 import { analyse } from "./analyse.ts";
 import { buildReport, formatP } from "./build.ts";
-import { fixtureResult } from "./fixture.ts";
 import { report } from "./index.ts";
 import { renderHtml, renderMarkdown } from "./render.ts";
 
