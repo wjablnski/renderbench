@@ -24,3 +24,4 @@ RUN npm install --global pnpm@12.26.0
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
+ENTRYPOINT ["node", "packages/cli/src/main.ts"]
