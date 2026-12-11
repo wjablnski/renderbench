@@ -15,14 +15,19 @@ Implements [design.md](design.md) on `feat/004-stats-report`. Every task ends wi
 
 ## T3 — Markdown and HTML report, `rbench report`
 
-- [ ] **Requirements:** REQ-REP-001, -002, -005, -006, -008, NFR-REP-003, -004
+- [x] **Requirements:** REQ-REP-001, -002, -005, -006, -008, NFR-REP-003, -004
 - **Work:** `render.ts`, `report/index.ts`, CLI wiring, root script `pnpm report`, README.
 - **Done when:** a report is produced from a real smoke result; invalid input exits 1 and writes nothing.
 
 ## T4 — Close the feature
 
-- [ ] **Work:** known shortcuts, tick tasks, PR, merge when CI is green.
+- [x] **Work:** known shortcuts, tick tasks, PR, merge when CI is green.
 
 ## Known shortcuts
 
-Filled in by T4.
+Collected with `ponytail-debt` on 2026-12-11: no new `ponytail:` markers in 004.
+
+- Mann–Whitney p-values use the normal approximation only; exact p-values for very small samples (n < 8) are not
+  computed. **Ceiling:** research runs have n = 30. **Upgrade:** add the exact distribution if small series are analysed.
+- The reference script pins SciPy (1.15.3) but not NumPy (2.4.6 was installed); the generator line in
+  `stats.reference.json` records both.

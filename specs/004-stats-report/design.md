@@ -50,3 +50,5 @@ below that.
 | D3  | Metrics with fewer than 2 strategies having n ≥ 2 get only the descriptive table.                                                                    |
 | D4  | Output directory defaults to `<result without .json>-report/`; creating it fails if it already exists (REQ-REP-008).                                 |
 | D5  | HTML uses inline CSS only, system fonts, dark-on-light text with contrast ≥ 7:1.                                                                     |
+| D6  | `rbench report` runs on the host (`pnpm report`), no Docker needed: it only reads a JSON file.                                                       |
+| D7  | Verified visually: the HTML report rendered in Chrome from a 30-repetition fixture.                                                                  |
