@@ -39,7 +39,7 @@ throttling, web-vitals injection) are retired by T3–T4, before the run loop is
 
 ## T4 — Tracer bullet: one measurement in the container
 
-- [ ] **Requirements:** REQ-RUN-004…-011, NFR-RUN-001
+- [x] **Requirements:** REQ-RUN-004…-011, NFR-RUN-001
 - **Depends on:** T2, T3
 - **Work:** `data-skeleton` on shop-ui skeletons; `measure.ts` (context per measurement, web-vitals IIFE and collector
   via `addInitScript`, warm priming, CDP network and CPU throttling, latency via `PUT /__control`, content-ready wait,

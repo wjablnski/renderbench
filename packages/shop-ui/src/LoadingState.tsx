@@ -2,14 +2,20 @@ import styles from "./shop.module.css";
 
 // Skeletons match the loaded content's boxes, so swapping them in causes no layout shift.
 // CSR, RSC streaming and PPR all use these same components (REQ-SHOP-003).
+// `data-skeleton` lets the runner detect that all content has loaded (003 design, content-ready).
 
 export function PriceSkeleton() {
-	return <span className={`${styles.skeleton} ${styles.priceSkeleton}`} />;
+	return (
+		<span
+			data-skeleton
+			className={`${styles.skeleton} ${styles.priceSkeleton}`}
+		/>
+	);
 }
 
 export function OfferSkeleton() {
 	return (
-		<div className={styles.offer}>
+		<div data-skeleton className={styles.offer}>
 			<span className={`${styles.skeleton} ${styles.priceSkeleton}`} />
 			<span className={`${styles.skeleton} ${styles.buttonSkeleton}`} />
 		</div>
@@ -19,7 +25,7 @@ export function OfferSkeleton() {
 // ponytail: always 24 placeholders, so the last list page (4 products) shifts layout when loaded; size it from the page number if that page is ever measured.
 export function GridSkeleton() {
 	return (
-		<div role="status" aria-label="Loading products">
+		<div data-skeleton role="status" aria-label="Loading products">
 			<ul className={styles.grid}>
 				{Array.from({ length: 24 }, (_, i) => (
 					<li key={i} className={styles.card}>
@@ -37,7 +43,12 @@ export function GridSkeleton() {
 
 export function DetailsSkeleton() {
 	return (
-		<div role="status" aria-label="Loading product" className={styles.details}>
+		<div
+			data-skeleton
+			role="status"
+			aria-label="Loading product"
+			className={styles.details}
+		>
 			<span className={`${styles.skeleton} ${styles.imageSkeleton}`} />
 			<div>
 				<span className={`${styles.skeleton} ${styles.titleSkeleton}`} />

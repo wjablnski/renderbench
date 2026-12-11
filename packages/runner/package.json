@@ -10,7 +10,9 @@
 		"test": "vitest run --no-fsModuleCache"
 	},
 	"dependencies": {
-		"@renderbench/core": "workspace:*"
+		"@renderbench/core": "workspace:*",
+		"playwright": "1.65.2",
+		"web-vitals": "6.2.3"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
