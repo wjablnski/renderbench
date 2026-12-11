@@ -107,6 +107,16 @@ Mann–Whitney U tests (Holm-corrected) with Cliff's delta. A "How to read this 
 plain language. `measurements.csv` holds every raw measurement for analysis in R, Python or a spreadsheet. The
 statistics are checked against SciPy ([packages/core/scripts/reference-stats.py](packages/core/scripts/reference-stats.py)).
 
+## Build analysis
+
+```sh
+pnpm bench build-stats   # writes results/<UTC time>-build-stats.json and prints a summary table
+```
+
+For every strategy and page it records the JavaScript the browser downloads during a cold load of the Docker production
+build (files, transferred and decoded bytes) and the client components (`"use client"`) the server-rendered page
+references in its RSC payload, split into project and framework components.
+
 ## License
 
 [MIT](LICENSE)

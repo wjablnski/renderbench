@@ -149,3 +149,25 @@ export const PartialHeaderSchema = z.strictObject({
 	startedAt: z.iso.datetime(),
 });
 export type PartialHeader = z.infer<typeof PartialHeaderSchema>;
+
+/** `results/<timestamp>-build-stats.json` (feature 005). */
+export const BuildStatsSchema = z.strictObject({
+	schemaVersion: z.literal(1),
+	createdAt: z.iso.datetime(),
+	environment: EnvironmentSchema.omit({ cpuCalibrationMs: true }),
+	routes: z.array(
+		z.strictObject({
+			strategy: z.enum(STRATEGIES),
+			page: z.enum(PAGES),
+			url: z.string(),
+			jsFiles: z.int().min(0),
+			jsTransferBytes: z.int().min(0),
+			jsDecodedBytes: z.int().min(0),
+			/** Project client components referenced by the RSC payload, as `path#export`. */
+			projectClientComponents: z.array(z.string()),
+			/** Framework or library client components (e.g. Next.js router internals, next/image). */
+			frameworkClientComponents: z.int().min(0),
+		}),
+	),
+});
+export type BuildStats = z.infer<typeof BuildStatsSchema>;
