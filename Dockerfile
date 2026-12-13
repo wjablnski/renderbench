@@ -18,6 +18,12 @@ WORKDIR /app/apps/${APP}
 ENV MOCK_API_URL=http://mock-api:4000
 CMD ["pnpm", "start"]
 
+# The public dashboard (007) for local use: applies migrations, then serves on :3002 (`pnpm dashboard`).
+FROM base AS dashboard
+RUN pnpm --filter @renderbench/dashboard build
+WORKDIR /app/apps/dashboard
+CMD ["sh", "-c", "node /app/packages/db/src/migrate.ts && exec pnpm start"]
+
 # Ships Node 26.14.0 and the Chromium build matching Playwright 1.65.2.
 FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS runner
 RUN npm install --global pnpm@12.26.0

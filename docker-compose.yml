@@ -68,18 +68,47 @@ services:
       test-shop: { condition: service_healthy }
       test-shop-ppr: { condition: service_healthy }
 
-  # Local database for the dashboard and uploads (006). Not part of measurements: started only with
-  # `docker compose --profile db up -d --wait postgres`.
+  # Local database and dashboard (006, 007): `pnpm dashboard`. Not part of measurements: they sit on cores 0-1 with the
+  # VM, away from the measured services, and keep running (and restart with Docker) between experiments.
   postgres:
     image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     profiles: [db]
+    cpuset: ${RB_CPUSET_DASHBOARD:-0-1}
+    restart: unless-stopped
     environment:
       POSTGRES_USER: renderbench
       POSTGRES_PASSWORD: renderbench
       POSTGRES_DB: renderbench
     ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql"]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "renderbench"]
       interval: 2s
       timeout: 5s
       retries: 30
+
+  dashboard:
+    build: { context: ., target: dashboard }
+    profiles: [db]
+    cpuset: ${RB_CPUSET_DASHBOARD:-0-1}
+    mem_limit: 1g
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://renderbench:renderbench@postgres:5432/renderbench
+      # Local only (bound to 127.0.0.1); a hosted dashboard needs a long random token.
+      UPLOAD_TOKEN: ${RB_UPLOAD_TOKEN:-local-token}
+    ports: ["127.0.0.1:3002:3002"]
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      <<: *healthcheck
+      retries: 60
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3002/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+
+volumes:
+  pgdata:
