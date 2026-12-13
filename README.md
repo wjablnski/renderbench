@@ -5,8 +5,28 @@ performance. It builds one test shop per strategy with identical UI, measures it
 under throttled network and CPU, and reports Core Web Vitals with sound statistics. It is the research instrument of a
 master's thesis on rendering strategies in Next.js.
 
-> Status: early development. Specifications live in [`specs/`](specs/); the project rules are in
-> [`specs/constitution.md`](specs/constitution.md).
+Specifications live in [`specs/`](specs/); the project rules are in [`specs/constitution.md`](specs/constitution.md).
+
+## Quick start
+
+Requires Docker, Node.js 26 and pnpm. Run `pnpm install` once, then:
+
+```sh
+pnpm dashboard                              # Postgres + dashboard in Docker → http://localhost:3002
+pnpm experiment experiments/smoke.ts        # measure → result → report → upload to the dashboard
+```
+
+`pnpm dashboard` starts two containers, and they keep running until you stop them. They come back up whenever Docker
+starts. The database lives on a Docker volume. Stop them with `docker compose --profile db stop`.
+
+`pnpm experiment <file>` does the whole series in one command:
+
+1. It measures the series in the pinned Docker environment. When the same experiment has an unfinished run, it resumes
+   that run, so after an interruption you simply run the command again.
+2. It writes `results/<UTC stamp>-<name>.json` and the report folder `results/<UTC stamp>-<name>-report/`.
+3. It uploads the result to the local dashboard, starting the dashboard first if it is not running.
+
+Experiments: `smoke` (~1 min), `demo` (~20 min), `thesis` (the research series, ~1.5 days).
 
 ## Prerequisites
 
