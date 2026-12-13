@@ -74,6 +74,18 @@ export default async function ExperimentPage({
 				per combination after {config.warmupRounds} warm-up round
 				{config.warmupRounds === 1 ? "" : "s"}, seed {experiment.seed}.
 			</p>
+			<p className="downloads">
+				Download the data:{" "}
+				<a href={`/experiments/${experiment.id}/result.json`} download>
+					result file (JSON)
+				</a>{" "}
+				·{" "}
+				<a href={`/experiments/${experiment.id}/measurements.csv`} download>
+					measurements (CSV)
+				</a>
+				. The JSON is the same result file the runner wrote:{" "}
+				<code>rbench report</code> reproduces every number on this page from it.
+			</p>
 			{env.dirty && (
 				<p className="notice" role="note">
 					⚠ Measured from a working tree with uncommitted changes: the commit

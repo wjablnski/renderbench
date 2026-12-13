@@ -7,6 +7,7 @@ import {
 	kruskalWallis,
 	type Magnitude,
 	mannWhitneyU,
+	NETWORK_PROFILES,
 	type NetworkProfile,
 	type Page,
 	quantileSorted,
@@ -232,6 +233,17 @@ export function compareRows(
 			magnitude,
 		});
 	}
+	// Condition first, then strategy, so the rows of one condition sit together.
+	rows.sort(
+		(x, y) =>
+			x.page.localeCompare(y.page) ||
+			NETWORK_PROFILES.indexOf(x.networkProfile) -
+				NETWORK_PROFILES.indexOf(y.networkProfile) ||
+			x.cpuSlowdown - y.cpuSlowdown ||
+			x.latencyMs - y.latencyMs ||
+			x.cacheMode.localeCompare(y.cacheMode) ||
+			x.strategy.localeCompare(y.strategy),
+	);
 	const adjusted = holm(rows.map((r) => r.p));
 	const keys = new Set([...groupsA.keys(), ...groupsB.keys()]);
 	return {

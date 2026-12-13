@@ -31,6 +31,23 @@ assert.ok(
 		"Median TTFB",
 	),
 );
+// Downloads (feature 012): the JSON is a valid result file, the CSV has one row per measurement.
+const download = async (path: string) => {
+	const response = await fetch(new URL(path, base));
+	assert.equal(response.status, 200, `${path}: status ${response.status}`);
+	assert.match(response.headers.get("content-disposition") ?? "", /attachment/);
+	console.log(`ok 200 ${path}`);
+	return response.text();
+};
+const result = JSON.parse(await download(`/experiments/${id}/result.json`));
+assert.equal(result.schemaVersion, 1);
+const csv = (await download(`/experiments/${id}/measurements.csv`)).trim();
+// Quoted error messages may span lines, so at least one line per measurement plus the header.
+assert.ok(csv.split("\n").length >= result.measurements.length + 1);
+await page(
+	`/experiments/00000000-0000-4000-8000-000000000000/result.json`,
+	404,
+);
 await page("/experiments/not-a-uuid", 404);
 await page("/experiments/00000000-0000-4000-8000-000000000000", 404);
 
@@ -40,4 +57,5 @@ assert.ok(
 	),
 );
 assert.ok((await page("/build")).includes("Routes and client components"));
+assert.ok((await page("/methodology")).includes("Kruskal–Wallis"));
 console.log("dashboard smoke test passed");

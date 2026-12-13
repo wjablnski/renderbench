@@ -147,6 +147,20 @@ describe("compareRows", () => {
 		expect(rows[0]?.p).toBeLessThan(0.05);
 		expect(rows[0]?.pHolm).toBe(rows[0]?.p);
 	});
+
+	it("orders rows by condition, then strategy", () => {
+		const both = [
+			sample({ strategy: "ssr", networkProfile: "slow-3g" }),
+			sample({ strategy: "csr", networkProfile: "slow-3g" }),
+			sample({ strategy: "ssr", networkProfile: "none" }),
+		];
+		const { rows } = compareRows(both, both, "lcp");
+		expect(rows.map((r) => `${r.networkProfile} ${r.strategy}`)).toEqual([
+			"none ssr",
+			"slow-3g csr",
+			"slow-3g ssr",
+		]);
+	});
 });
 
 describe("format", () => {

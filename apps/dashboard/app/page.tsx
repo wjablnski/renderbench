@@ -16,13 +16,31 @@ export default async function Experiments() {
 				latency. Each experiment is one measurement series; open it for the
 				heatmap and distributions.
 			</p>
+			<ul className="intro">
+				<li>
+					<b>Open an experiment</b> for a plain-language summary of which
+					strategy loads fastest under each network, ratings against the Core
+					Web Vitals thresholds, loading milestones and the full distributions.
+				</li>
+				<li>
+					<b>Compare</b> two experiments, for example before and after a change,
+					with a significance test for every combination.
+				</li>
+				<li>
+					<b>Build</b> shows what each strategy ships: JavaScript per route and
+					which routes are static or dynamic.
+				</li>
+				<li>
+					<Link href="/methodology">Methodology</Link> explains how a
+					measurement works, the statistics and the known limitations.
+				</li>
+			</ul>
 			{experiments.length === 0 ? (
 				<div className="card">
 					<h2>No experiments yet</h2>
 					<p className="muted">
-						Run one with <code>pnpm bench experiments/smoke.ts</code>, then
-						upload the result file with{" "}
-						<code>pnpm upload results/&lt;file&gt;.json</code>.
+						Run one with <code>pnpm experiment experiments/smoke.ts</code>: it
+						measures, writes the report and uploads the result here.
 					</p>
 				</div>
 			) : (
