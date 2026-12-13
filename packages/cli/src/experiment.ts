@@ -3,7 +3,7 @@
 // 2. Writes the report next to the result (`results/<stamp>-<name>-report/`).
 // 3. Starts the local dashboard if needed and uploads the result to its database.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { loadExperiment } from "./load-experiment.ts";
 
@@ -54,9 +54,12 @@ export function produced(
 }
 
 async function main(argv: string[]): Promise<number> {
-	const [file, ...rest] = argv;
+	const fresh = argv.includes("--fresh");
+	const [file, ...rest] = argv.filter((a) => a !== "--fresh");
 	if (file === undefined) {
-		console.error("usage: pnpm experiment <experiment file> [--strict]");
+		console.error(
+			"usage: pnpm experiment <experiment file> [--strict] [--fresh]",
+		);
 		return 1;
 	}
 	const loaded = await loadExperiment(file);
@@ -69,7 +72,16 @@ async function main(argv: string[]): Promise<number> {
 	const { name } = loaded.config;
 
 	const before = list();
-	const partial = unfinished(before, name);
+	let partial = unfinished(before, name);
+	if (partial && fresh) {
+		// Kept for the record, ignored from now on.
+		const abandoned = partial.replace(/\.partial\.jsonl$/, ".abandoned.jsonl");
+		renameSync(join(results, partial), join(results, abandoned));
+		console.log(
+			`starting over; the unfinished run is kept as results/${abandoned}`,
+		);
+		partial = undefined;
+	}
 	if (partial) console.log(`resuming the unfinished run results/${partial}`);
 	const resume = partial ? ["--resume", join("results", partial)] : [];
 	const measured = run(process.execPath, [
@@ -81,7 +93,9 @@ async function main(argv: string[]): Promise<number> {
 	const result = produced(before, list(), name, partial);
 	if (!result) {
 		console.error(
-			"\nthe run did not finish; measurements so far are kept. Run the same command again to resume.",
+			partial
+				? `\nthe run did not finish; measurements so far are kept. Run the same command again to resume.\nIf resuming is refused because the environment changed (new commit or images), start over with --fresh.`
+				: "\nthe run did not finish; measurements so far are kept. Run the same command again to resume.",
 		);
 		return measured || 1;
 	}
