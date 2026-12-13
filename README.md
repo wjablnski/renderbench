@@ -205,7 +205,14 @@ our own client JavaScript. Filters are plain GET forms, so every view has its ow
   - Choose a page, metric, CPU slowdown, API latency and cache mode.
   - A heatmap shows strategy × network profile. Each cell's colour is the median divided by the fastest strategy's
     median for that network; the cell's number is the absolute median.
-  - Box plots per network profile, with Tukey whiskers and outliers.
+  - Box plots per network profile, with Tukey whiskers and outliers. Dashed lines mark the web.dev limits for Good and
+    Poor.
+  - An explanation of the selected metric: what it measures and why it differs between strategies.
+  - Findings in plain language for each network profile: the fastest strategy, how much slower the others are, effect
+    sizes, and Holm-corrected tests.
+  - A rating for each heatmap cell: the 75th percentile is rated Good, Needs improvement or Poor, the way PageSpeed
+    Insights rates field data.
+  - Loading milestones (TTFB → FCP → LCP, plus TBT) for each strategy, in the manner of a WebPageTest filmstrip.
 - **Compare** (`/compare`): every combination measured in both experiments. Shows the medians and their relative change,
   the Mann–Whitney U test with Holm correction, and Cliff's delta.
 - **Build** (`/build`): JS transferred per strategy route and the project client components, from the latest

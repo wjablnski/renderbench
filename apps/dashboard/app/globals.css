@@ -24,6 +24,12 @@
 	--heat-ink-2: #ffffff;
 	--heat-ink-3: #ffffff;
 	--heat-ink-4: #ffffff;
+	--phase-1: #84b9f3;
+	--phase-2: #2370cd;
+	--phase-3: #0e3d7e;
+	--status-good: #006c10;
+	--status-warn: #8a5a00;
+	--status-poor: #c0302f;
 	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 	line-height: 1.5;
 }
@@ -54,6 +60,12 @@
 		--heat-ink-2: #191919;
 		--heat-ink-3: #191919;
 		--heat-ink-4: #191919;
+		--phase-1: #1757ac;
+		--phase-2: #338ced;
+		--phase-3: #b6d5f8;
+		--status-good: #53c556;
+		--status-warn: #fbb315;
+		--status-poor: #eb6263;
 	}
 }
 
@@ -410,4 +422,75 @@ button {
 
 td code {
 	white-space: nowrap;
+}
+
+/* Loading phases (validated ordinal ramp) and threshold marks. */
+.phase-1 {
+	fill: var(--phase-1);
+	background: var(--phase-1);
+}
+.phase-2 {
+	fill: var(--phase-2);
+	background: var(--phase-2);
+}
+.phase-3 {
+	fill: var(--phase-3);
+	background: var(--phase-3);
+}
+.chart .limit-good line,
+.chart .limit-poor line {
+	stroke-width: 1.5;
+	stroke-dasharray: 4 3;
+}
+.chart .limit-good line {
+	stroke: var(--status-good);
+}
+.chart .limit-poor line {
+	stroke: var(--status-poor);
+}
+.chart .limit-good text {
+	fill: var(--status-good);
+}
+.chart .limit-poor text {
+	fill: var(--status-poor);
+}
+.chart .limit-note {
+	fill: var(--status-good);
+}
+
+/* Ratings: icon + label, never colour alone. */
+.rating {
+	display: inline-block;
+	font-size: 0.75rem;
+	font-weight: 600;
+	padding: 0 0.375rem;
+	border-radius: 999px;
+	background: var(--surface);
+	white-space: nowrap;
+}
+.rating-good {
+	color: var(--status-good);
+}
+.rating-needs-improvement {
+	color: var(--status-warn);
+}
+.rating-poor {
+	color: var(--status-poor);
+}
+
+.explainer {
+	display: grid;
+	gap: 0.25rem 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	margin: 0 0 1rem;
+}
+.explainer p {
+	margin: 0;
+}
+.findings {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+.findings li {
+	margin-bottom: 0.5rem;
 }

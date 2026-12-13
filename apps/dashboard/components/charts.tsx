@@ -1,5 +1,11 @@
 import type { NetworkProfile } from "@renderbench/core";
 import { formatKiB, formatMetric } from "../lib/format.ts";
+import {
+	METRIC_INFO,
+	RATING_LABEL,
+	type Rating,
+	rating,
+} from "../lib/metrics.ts";
 import { type Cell, HEAT_THRESHOLDS, type Metric } from "../lib/view.ts";
 
 /** 0 and round steps of 1, 2 or 5 × 10^k up to at least `max`. */
@@ -20,6 +26,31 @@ const HEAT_LABELS = [
 	...HEAT_THRESHOLDS.slice(1).map((t, i) => `${HEAT_THRESHOLDS[i]}–${t}×`),
 	`≥ ${HEAT_THRESHOLDS.at(-1)}×`,
 ];
+
+const RATING_ICON: Record<Rating, string> = {
+	good: "✓",
+	"needs-improvement": "!",
+	poor: "✕",
+};
+
+/** The rating of the 75th percentile against the web.dev thresholds, as PageSpeed Insights rates field data. */
+export function RatingBadge({
+	metric,
+	value,
+}: {
+	metric: Metric;
+	value: number;
+}) {
+	const r = rating(metric, value);
+	return (
+		<span
+			className={`rating rating-${r}`}
+			title={`75th percentile ${formatMetric(metric, value)}: ${RATING_LABEL[r]}`}
+		>
+			{RATING_ICON[r]} p75 {RATING_LABEL[r]}
+		</span>
+	);
+}
 
 export function HeatLegend() {
 	return (
@@ -82,6 +113,7 @@ export function Heatmap({
 											n = {cell.box.n}
 											{cell.failed > 0 && ` · ${cell.failed} failed`}
 										</small>
+										<RatingBadge metric={metric} value={cell.box.q3} />
 									</td>
 								) : (
 									<td key={cell.network} className="cell empty">
@@ -102,7 +134,8 @@ const W = 720;
 const LEFT = 120;
 const RIGHT = 84;
 const ROW = 32;
-const TOP = 8;
+// Room above the plot for threshold labels.
+const TOP = 24;
 const AXIS = 32;
 
 function Axis({
@@ -134,6 +167,52 @@ function Axis({
 					</text>
 				</g>
 			))}
+		</g>
+	);
+}
+
+/** Dashed lines where "good" ends and "poor" begins (web.dev thresholds), or a note when the whole range is good. */
+function Limits({
+	metric,
+	top,
+	x,
+	height,
+}: {
+	metric: Metric;
+	top: number;
+	x: (v: number) => number;
+	height: number;
+}) {
+	const [good, poor] = METRIC_INFO[metric].thresholds;
+	if (top < good) {
+		return (
+			<text x={W - RIGHT} y={TOP - 10} textAnchor="end" className="limit-note">
+				✓ whole range is Good (≤ {formatMetric(metric, good)})
+			</text>
+		);
+	}
+	return (
+		<g>
+			{(
+				[
+					[good, "limit-good", `Good ≤ ${formatMetric(metric, good)}`],
+					[poor, "limit-poor", `Poor > ${formatMetric(metric, poor)}`],
+				] as const
+			)
+				.filter(([t]) => t <= top)
+				.map(([t, className, label]) => (
+					<g key={className} className={className}>
+						<line x1={x(t)} x2={x(t)} y1={TOP - 6} y2={height} />
+						{/* Good label to the left of its line, Poor to the right: they never overlap. */}
+						<text
+							x={x(t) + (className === "limit-good" ? -4 : 4)}
+							y={TOP - 10}
+							textAnchor={className === "limit-good" ? "end" : "start"}
+						>
+							{label}
+						</text>
+					</g>
+				))}
 		</g>
 	);
 }
@@ -179,6 +258,7 @@ export function BoxPanel({
 						format={tick}
 						title={unit}
 					/>
+					<Limits metric={metric} top={top} x={x} height={height} />
 					{cells.map((c, i) => {
 						const cy = TOP + i * ROW + ROW / 2;
 						const b = c.box;
@@ -323,5 +403,117 @@ export function Bars({ bars, label }: { bars: Bar[]; label: string }) {
 				})}
 			</svg>
 		</div>
+	);
+}
+
+export type Milestones = {
+	strategy: string;
+	ttfb: number;
+	fcp: number;
+	lcp: number;
+	tbt: number | null;
+	n: number;
+};
+
+const PHASES = [
+	["phase-1", "Waiting for the server (0 → TTFB)"],
+	["phase-2", "Response to first paint (TTFB → FCP)"],
+	["phase-3", "First paint to main content (FCP → LCP)"],
+] as const;
+
+export function PhaseLegend() {
+	return (
+		<ul className="legend" aria-label="Loading phases">
+			{PHASES.map(([className, label]) => (
+				<li key={className}>
+					<span className={`swatch ${className}`} aria-hidden="true" />
+					{label}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+/**
+ * Median loading milestones per strategy, the way filmstrip and waterfall tools show a load: when the server answered,
+ * when anything was painted and when the main content was painted. Medians are taken per metric and made monotone.
+ */
+export function MilestonePanel({
+	rows,
+	network,
+}: {
+	rows: Milestones[];
+	network: NetworkProfile;
+}) {
+	const ticks = niceTicks(Math.max(0, ...rows.map((r) => r.lcp)));
+	const top = ticks.at(-1) as number;
+	const x = (v: number) => LEFT + (v / top) * (W - LEFT - RIGHT);
+	const height = TOP + rows.length * ROW;
+	const ms = (v: number) => formatMetric("lcp", v);
+	return (
+		<figure style={{ margin: 0 }}>
+			<h3>{network}</h3>
+			<div className="scroll">
+				<svg
+					className="chart"
+					viewBox={`0 0 ${W} ${height + AXIS}`}
+					role="img"
+					aria-label={`Loading milestones under ${network}: ${rows
+						.map(
+							(r) =>
+								`${r.strategy} TTFB ${ms(r.ttfb)}, FCP ${ms(r.fcp)}, LCP ${ms(r.lcp)}`,
+						)
+						.join("; ")}.`}
+				>
+					<Axis
+						ticks={ticks}
+						x={x}
+						height={height}
+						format={(v) => String(Math.round(v))}
+						title="ms"
+					/>
+					{rows.map((r, i) => {
+						const y = TOP + i * ROW + 8;
+						const stops = [0, r.ttfb, r.fcp, r.lcp];
+						return (
+							<g key={r.strategy} className="mark">
+								<title>
+									{`${r.strategy}: TTFB ${ms(r.ttfb)}, FCP ${ms(r.fcp)}, LCP ${ms(r.lcp)}${r.tbt === null ? "" : `, TBT ${ms(r.tbt)}`} (medians, n = ${r.n})`}
+								</title>
+								<rect className="hit" x={0} y={y - 8} width={W} height={ROW} />
+								<text
+									className="label"
+									x={LEFT - 12}
+									y={y + 12}
+									textAnchor="end"
+								>
+									{r.strategy}
+								</text>
+								{PHASES.map(([className], k) => {
+									const from = x(stops[k] as number);
+									// 2 px surface gap between segments; a zero-length phase draws nothing.
+									const width =
+										x(stops[k + 1] as number) - from - (k < 2 ? 2 : 0);
+									return width > 0 ? (
+										<rect
+											key={className}
+											className={className}
+											x={from}
+											y={y}
+											width={width}
+											height={16}
+										/>
+									) : null;
+								})}
+								<text x={Math.max(x(r.lcp), LEFT) + 6} y={y + 12}>
+									{ms(r.lcp)}
+									{r.tbt !== null && r.tbt > 0 ? ` · TBT ${ms(r.tbt)}` : ""}
+								</text>
+							</g>
+						);
+					})}
+				</svg>
+			</div>
+		</figure>
 	);
 }

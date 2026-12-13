@@ -134,7 +134,7 @@ export default async function Compare({ searchParams }: PageProps<"/compare">) {
 										<th scope="col" className="num">
 											Cliff&apos;s δ
 										</th>
-										<th scope="col">Significant</th>
+										<th scope="col">Verdict</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -162,7 +162,17 @@ export default async function Compare({ searchParams }: PageProps<"/compare">) {
 												{r.delta.toFixed(2)}{" "}
 												<span className="muted">{r.magnitude}</span>
 											</td>
-											<td>{r.pHolm < ALPHA ? <strong>yes</strong> : "no"}</td>
+											<td>
+												{r.pHolm < ALPHA ? (
+													<strong>
+														{r.b.median < r.a.median
+															? "▼ B faster"
+															: "▲ B slower"}
+													</strong>
+												) : (
+													"no significant difference"
+												)}
+											</td>
 										</tr>
 									))}
 								</tbody>
