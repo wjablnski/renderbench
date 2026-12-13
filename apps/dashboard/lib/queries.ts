@@ -103,3 +103,31 @@ export async function latestBuildStats() {
 			}
 		: null;
 }
+
+/** Every measurement of one experiment with all its columns, for the downloads. */
+export function getMeasurementRows(experimentId: string) {
+	return database()
+		.select({
+			index: measurements.index,
+			round: measurements.round,
+			position: measurements.position,
+			startedAt: measurements.startedAt,
+			durationMs: measurements.durationMs,
+			strategy: runs.strategy,
+			page: runs.page,
+			networkProfile: runs.networkProfile,
+			cpuSlowdown: runs.cpuSlowdown,
+			latencyMs: runs.latencyMs,
+			cacheMode: runs.cacheMode,
+			error: measurements.error,
+			lcp: measurements.lcp,
+			cls: measurements.cls,
+			fcp: measurements.fcp,
+			ttfb: measurements.ttfb,
+			inp: measurements.inp,
+			tbt: measurements.tbt,
+		})
+		.from(measurements)
+		.innerJoin(runs, eq(runs.id, measurements.runId))
+		.where(eq(runs.experimentId, experimentId));
+}

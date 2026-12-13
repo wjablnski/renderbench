@@ -1,10 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { ExperimentResultSchema } from "@renderbench/core";
+import { ExperimentResultSchema, toCsv } from "@renderbench/core";
 import { analyse } from "./analyse.ts";
 import { buildReport } from "./build.ts";
-import { toCsv } from "./csv.ts";
 import { renderHtml, renderMarkdown } from "./render.ts";
 
 const USAGE = "usage: rbench report <result file> [--out <directory>]";

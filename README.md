@@ -30,6 +30,38 @@ starts. The database lives on a Docker volume. Stop them with `docker compose --
 
 Experiments: `smoke` (~1 min), `demo` (~20 min), `thesis` (the research series, ~1.5 days).
 
+## How it works
+
+```mermaid
+flowchart LR
+  exp["experiments/*.ts<br/>(experiment definition)"] --> runner
+  subgraph docker["Docker, each service on its own CPU cores"]
+    runner["runner<br/>Playwright + Chromium<br/>CDP throttling, web-vitals"]
+    shop["test-shop<br/>CSR · SSR · SSG · ISR · RSC"]
+    ppr["test-shop-ppr<br/>PPR"]
+    api["mock-api<br/>controlled latency"]
+    runner --> shop & ppr
+    shop & ppr --> api
+  end
+  runner --> result["results/&lt;stamp&gt;-&lt;name&gt;.json"]
+  result --> report["rbench report<br/>Markdown, HTML, CSV"]
+  result --> upload["rbench upload"] --> db[(Postgres)] --> dash["dashboard<br/>Next.js, read-only"]
+  dash -- "download" --> result
+```
+
+- **One test object.** The same shop is built once per strategy; only the rendering differs. PPR needs a separate build
+  because it is a project-wide Next.js setting.
+- **Controlled conditions.** Network profile, CPU slowdown, API latency and cache mode are the experiment's dimensions;
+  every combination is measured in a fresh browser context, in a seeded random order per round, after warm-up rounds.
+- **One result file.** Everything downstream (report, upload, dashboard, download) reads or reproduces the same
+  schema-validated JSON, which records the environment (commit, image IDs, versions, CPU calibration) next to the data.
+- **Statistics that fit load times.** Medians with bootstrap confidence intervals, Kruskal–Wallis, Mann–Whitney U with
+  Holm correction and Cliff's delta, checked against SciPy.
+
+The full method, the metric thresholds and the known limitations are on the dashboard's Methodology page
+([`apps/dashboard/app/methodology/page.tsx`](apps/dashboard/app/methodology/page.tsx)); the decisions behind each part
+are in the `design.md` and `requirements.md` files under [`specs/`](specs/).
+
 ## Prerequisites
 
 - Node.js 26.14.0 (see [`.nvmrc`](.nvmrc))
@@ -219,12 +251,18 @@ our own client JavaScript. Filters are plain GET forms, so every view has its ow
   the Mann–Whitney U test with Holm correction, and Cliff's delta.
 - **Build** (`/build`): JS transferred per strategy route and the project client components, from the latest
   `build-stats` upload.
+- **Methodology** (`/methodology`): the test object, the conditions, one measurement step by step, the metrics with their
+  thresholds, the statistics and the known limitations.
+- **Downloads**: every experiment page links its result file (`result.json`, the same JSON the runner wrote, ready for
+  `rbench report`) and its measurements as CSV.
 
 Every chart has a table view and a text alternative. Light and dark themes use colour steps that pass the palette
 validator. The CI e2e job uploads its own smoke run and runs `pnpm --filter @renderbench/dashboard e2e` against the
 dashboard.
 
 ![Experiment page: heatmap and box plots](docs/dashboard-experiment.png)
+
+![Compare page: two experiments side by side with a verdict per combination](docs/dashboard-compare.png)
 
 ## License
 

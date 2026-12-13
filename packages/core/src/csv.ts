@@ -1,4 +1,4 @@
-import type { Measurement } from "@renderbench/core";
+import type { Measurement } from "./schemas.ts";
 
 const COLUMNS = [
 	"index",
