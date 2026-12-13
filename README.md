@@ -28,7 +28,24 @@ starts. The database lives on a Docker volume. Stop them with `docker compose --
 2. It writes `results/<UTC stamp>-<name>.json` and the report folder `results/<UTC stamp>-<name>-report/`.
 3. It uploads the result to the local dashboard, starting the dashboard first if it is not running.
 
-Experiments: `smoke` (~1 min), `demo` (~20 min), `thesis` (the research series, ~1.5 days).
+Experiments: `smoke` (~1 min), `demo` (~20 min) and the thesis series (~23 h in total).
+
+The thesis series is split into six parts of about 3–4 hours, so it can be measured over several days:
+
+```sh
+pnpm experiment experiments/thesis    # shows which parts are done and runs the next one
+```
+
+Run the same command again whenever you have time for the next part; an interrupted part resumes. Every part measures
+all six strategies together and differs only in its conditions (network, CPU slowdown, cache mode), so strategies are
+always compared within one session. The parts together are exactly the full design in `experiments/thesis.ts`, which a
+test checks.
+
+| Part                    | Conditions                                      | Time      |
+| ----------------------- | ----------------------------------------------- | --------- |
+| `thesis-1-none`         | no throttling, CPU 1× and 4×                    | ~3 h      |
+| `thesis-2-fast-4g`      | Fast 4G, CPU 1× and 4×                          | ~3.5 h    |
+| `thesis-3` … `thesis-6` | Slow 3G, one CPU slowdown × one cache mode each | ~4 h each |
 
 ## How it works
 
@@ -116,7 +133,7 @@ at least 11 CPUs available to it is needed for the default CPU sets (see `docker
 
 ```sh
 pnpm bench experiments/smoke.ts          # every strategy and page once, ~1 min after the images are built
-pnpm bench experiments/thesis.ts         # the full thesis series (576 combinations × 33 rounds, about 1.5 days)
+pnpm bench experiments/thesis.ts         # the full thesis series in one go (576 combinations × 33 rounds, ~23 h)
 pnpm bench experiments/thesis.ts --resume results/<file>.partial.jsonl   # continue an interrupted run
 pnpm bench check                         # identical content across strategies + throttling in effect
 ```

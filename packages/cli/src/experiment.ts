@@ -1,9 +1,10 @@
 // `pnpm experiment <experiment file> [--strict]`: the whole path in one command (feature 010).
+// Given a directory of parts (feature 013), it shows each part's state and runs the first unfinished one.
 // 1. Resumes the newest unfinished run of this experiment, or starts a new one (`pnpm bench`).
 // 2. Writes the report next to the result (`results/<stamp>-<name>-report/`).
 // 3. Starts the local dashboard if needed and uploads the result to its database.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, renameSync } from "node:fs";
+import { existsSync, readdirSync, renameSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadExperiment } from "./load-experiment.ts";
 
@@ -53,14 +54,49 @@ export function produced(
 		.at(-1);
 }
 
+export type PartState = "done" | "started" | "to do";
+
+/** A part is done once its final result exists, started while only a partial does. */
+export function partState(files: string[], name: string): PartState {
+	if (files.some(named(name, ".json"))) return "done";
+	return unfinished(files, name) ? "started" : "to do";
+}
+
+/** The first unfinished part of a directory, after printing every part's state; undefined when all are done. */
+async function nextPart(dir: string): Promise<string | undefined> {
+	const files = list();
+	const parts = readdirSync(dir)
+		.filter((f) => f.endsWith(".ts"))
+		.sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+	let next: string | undefined;
+	for (const part of parts) {
+		const file = join(dir, part);
+		const loaded = await loadExperiment(file);
+		if (!loaded.ok) throw new Error(`invalid experiment ${file}`);
+		const state = partState(files, loaded.config.name);
+		if (state !== "done") next ??= file;
+		console.log(`  ${state.padEnd(7)}  ${loaded.config.name}`);
+	}
+	console.log(
+		next
+			? `running ${next}; the other parts are run by the same command later\n`
+			: `all ${parts.length} parts are done`,
+	);
+	return next;
+}
+
 async function main(argv: string[]): Promise<number> {
 	const fresh = argv.includes("--fresh");
 	const [file, ...rest] = argv.filter((a) => a !== "--fresh");
 	if (file === undefined) {
 		console.error(
-			"usage: pnpm experiment <experiment file> [--strict] [--fresh]",
+			"usage: pnpm experiment <experiment file | directory of parts> [--strict] [--fresh]",
 		);
 		return 1;
+	}
+	if (statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
+		const next = await nextPart(file);
+		return next ? main([next, ...argv.filter((a) => a !== file)]) : 0;
 	}
 	const loaded = await loadExperiment(file);
 	if (!loaded.ok) {

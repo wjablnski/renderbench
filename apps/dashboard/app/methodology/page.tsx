@@ -64,7 +64,9 @@ export default function Methodology() {
 					browser for CPU. The thesis series crosses every dimension: 6
 					strategies × 2 pages × 3 networks × 2 CPU × 4 latencies × 2 cache
 					modes = 576 combinations, 30 measured repetitions each after 3 warm-up
-					rounds.
+					rounds. It is measured in six parts of a few hours each, split by
+					network, CPU and cache mode; every part contains all six strategies,
+					so strategies are always compared within one session.
 				</p>
 			</section>
 
@@ -202,6 +204,12 @@ export default function Methodology() {
 						hardware (the CPU calibration of each experiment is shown on its
 						page). Compare strategies within an experiment rather than across
 						machines.
+					</li>
+					<li>
+						<b>Sessions.</b> Comparisons across parts of a series (for example
+						Fast 4G against Slow 3G) span different sessions, so slow drift of
+						the machine between days adds to those differences; comparisons of
+						strategies within a part do not have this problem.
 					</li>
 					<li>
 						<b>One application.</b> The shop is small and typical, but a page
