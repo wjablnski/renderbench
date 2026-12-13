@@ -1,6 +1,7 @@
 import { defineExperiment } from "@renderbench/runner";
 
 // The thesis series: full factorial design, 30 measured repetitions after 3 warm-up rounds (REQ-CFG-004).
+// Measured in six parts of a few hours each (experiments/thesis/, `pnpm experiment experiments/thesis`).
 export default defineExperiment({
 	name: "thesis",
 	strategies: ["csr", "ssr", "ssg", "isr", "rsc-streaming", "ppr"],

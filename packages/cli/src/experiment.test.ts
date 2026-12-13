@@ -1,5 +1,10 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import type { Combination } from "@renderbench/core";
+import { combinations } from "@renderbench/runner";
 import { describe, expect, test } from "vitest";
-import { produced, unfinished } from "./experiment.ts";
+import { partState, produced, unfinished } from "./experiment.ts";
+import { loadExperiment } from "./load-experiment.ts";
 
 describe("unfinished", () => {
 	test("newest partial of this experiment without a final result", () => {
@@ -42,4 +47,41 @@ describe("produced", () => {
 		).toBe("2026-12-02T10-00-00Z-thesis.json");
 		expect(produced([partial], [partial], "thesis", partial)).toBeUndefined();
 	});
+});
+
+describe("partState", () => {
+	test("done with a result, started with only a partial, otherwise to do", () => {
+		const files = [
+			"2026-12-01T10-00-00Z-thesis-1-none.partial.jsonl",
+			"2026-12-01T10-00-00Z-thesis-1-none.json",
+			"2026-12-02T10-00-00Z-thesis-2-fast-4g.partial.jsonl",
+		];
+		expect(partState(files, "thesis-1-none")).toBe("done");
+		expect(partState(files, "thesis-2-fast-4g")).toBe("started");
+		expect(partState(files, "thesis-3-slow-3g-cpu1-cold")).toBe("to do");
+	});
+});
+
+test("the thesis parts together are exactly the full thesis design", async () => {
+	const root = join(import.meta.dirname, "../../../experiments");
+	const key = (c: Combination) => JSON.stringify(c);
+	const full = await loadExperiment(join(root, "thesis.ts"));
+	if (!full.ok) throw new Error(full.problems.join());
+	const parts = readdirSync(join(root, "thesis"));
+	expect(parts).toHaveLength(6);
+	const fromParts: string[] = [];
+	for (const part of parts) {
+		const loaded = await loadExperiment(join(root, "thesis", part));
+		if (!loaded.ok) throw new Error(loaded.problems.join());
+		const { name, ...rest } = loaded.config;
+		const { name: _, ...design } = full.config;
+		// Same protocol in every part; only the conditions are narrowed.
+		expect(rest.repetitions).toBe(design.repetitions);
+		expect(rest.warmupRounds).toBe(design.warmupRounds);
+		expect(rest.strategies).toEqual(design.strategies);
+		expect(name).toMatch(/^thesis-\d-/);
+		fromParts.push(...combinations(loaded.config).map(key));
+	}
+	expect(new Set(fromParts).size).toBe(fromParts.length);
+	expect(fromParts.sort()).toEqual(combinations(full.config).map(key).sort());
 });
