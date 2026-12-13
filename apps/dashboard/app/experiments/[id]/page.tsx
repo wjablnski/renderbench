@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BoxPanel, Heatmap } from "../../../components/charts.tsx";
+import {
+	BoxPanel,
+	Heatmap,
+	MilestonePanel,
+	PhaseLegend,
+} from "../../../components/charts.tsx";
+import { Findings, MetricExplainer } from "../../../components/Explain.tsx";
 import { Filters, options } from "../../../components/Filters.tsx";
 import { formatDate, formatMetric } from "../../../lib/format.ts";
 import { getExperiment, getSamples } from "../../../lib/queries.ts";
@@ -8,6 +14,7 @@ import {
 	conditionGrid,
 	METRIC_LABELS,
 	METRICS,
+	type Metric,
 	parseFilters,
 } from "../../../lib/view.ts";
 
@@ -27,6 +34,31 @@ export default async function ExperimentPage({
 	const filters = parseFilters(config, await searchParams);
 	const samples = await getSamples(id, filters.page);
 	const grid = conditionGrid(config, samples, filters);
+	const gridOf = (m: Metric) =>
+		conditionGrid(config, samples, { ...filters, metric: m });
+	const [ttfb, fcp, lcp, tbt] = (["ttfb", "fcp", "lcp", "tbt"] as const).map(
+		gridOf,
+	);
+	// Medians per metric, made monotone (a later milestone never precedes an earlier one).
+	const milestones = config.networkProfiles.map((network, column) => ({
+		network,
+		rows: config.strategies.flatMap((strategy, row) => {
+			const at = (g: typeof grid | undefined) => g?.[row]?.[column]?.box;
+			const [t, f, l] = [at(ttfb), at(fcp), at(lcp)];
+			if (!t || !f || !l) return [];
+			const first = Math.max(t.median, f.median);
+			return [
+				{
+					strategy,
+					ttfb: t.median,
+					fcp: first,
+					lcp: Math.max(first, l.median),
+					tbt: at(tbt)?.median ?? null,
+					n: l.n,
+				},
+			];
+		}),
+	}));
 	const { metric } = filters;
 	const fmt = (v: number) => formatMetric(metric, v);
 
@@ -141,13 +173,25 @@ export default async function ExperimentPage({
 				/>
 			</section>
 
+			<section className="card" aria-labelledby="summary">
+				<h2 id="summary">What the data shows</h2>
+				<MetricExplainer metric={metric} />
+				<Findings
+					grid={grid}
+					networks={config.networkProfiles}
+					metric={metric}
+				/>
+			</section>
+
 			<section className="card" aria-labelledby="heatmap">
 				<h2 id="heatmap">
 					{`Median ${metric.toUpperCase()} by strategy and network`}
 				</h2>
 				<p className="muted">
-					Lower is better. Colour compares each strategy with the fastest one
-					under the same network; the number is the median.
+					Lower is better. The number is the median of all repetitions. Colour
+					compares each strategy with the fastest one under the same network.
+					The badge rates the 75th percentile against the web.dev thresholds,
+					the way PageSpeed Insights rates field data.
 				</p>
 				<Heatmap
 					grid={grid}
@@ -156,11 +200,31 @@ export default async function ExperimentPage({
 				/>
 			</section>
 
+			<section className="card" aria-labelledby="milestones">
+				<h2 id="milestones">Loading milestones</h2>
+				<p className="muted">
+					When each strategy reaches the three milestones of a page load, as
+					filmstrip and waterfall tools show it: the server's first byte (TTFB),
+					the first paint (FCP) and the main content (LCP). Long first segments
+					mean server work; a gap between FCP and LCP means a shell or skeleton
+					was shown first. TBT is added where the main thread was blocked.
+					Medians; each panel has its own scale.
+				</p>
+				<PhaseLegend />
+				<div className="panels">
+					{milestones.map(({ network, rows }) => (
+						<MilestonePanel key={network} network={network} rows={rows} />
+					))}
+				</div>
+			</section>
+
 			<section className="card" aria-labelledby="distributions">
 				<h2 id="distributions">Distributions</h2>
 				<p className="muted">
-					Box: quartiles, line: median, whiskers: furthest values within 1.5
-					IQR, dots: outliers. Each panel has its own scale.
+					How much the repetitions vary. Box: middle 50 % of the values, line
+					inside: median, whiskers: furthest values within 1.5 IQR, dots:
+					outliers. Dashed lines mark the web.dev limits for Good and Poor. Each
+					panel has its own scale.
 				</p>
 				<div className="panels">
 					{config.networkProfiles.map((network, column) => (

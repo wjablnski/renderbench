@@ -4,6 +4,7 @@ import {
 	cliffsDelta,
 	type ExperimentConfig,
 	holm,
+	kruskalWallis,
 	type Magnitude,
 	mannWhitneyU,
 	type NetworkProfile,
@@ -116,6 +117,8 @@ export function heatBins(
 export type Cell = {
 	strategy: Strategy;
 	network: NetworkProfile;
+	/** Successful values of the metric, for the tests behind the findings. */
+	values: number[];
 	box: Box | null;
 	failed: number;
 	bin: number | null;
@@ -146,6 +149,7 @@ export function conditionGrid(
 			return {
 				strategy,
 				network,
+				values,
 				box: boxStats(values),
 				failed: own.filter((s) => s.error !== null).length,
 				bin: null,
@@ -233,5 +237,54 @@ export function compareRows(
 	return {
 		rows: rows.map((r, i) => ({ ...r, pHolm: adjusted[i] as number })),
 		skipped: keys.size - rows.length,
+	};
+}
+
+export const ALPHA = 0.05;
+
+export type Finding = {
+	network: NetworkProfile;
+	fastest: Cell & { box: Box };
+	/** Kruskal–Wallis across strategies with data; NaN when every value is equal. */
+	kruskalP: number;
+	/** Every other strategy against the fastest: Mann–Whitney U, Holm-corrected within the network profile. */
+	others: {
+		cell: Cell & { box: Box };
+		ratio: number;
+		pHolm: number;
+		delta: number;
+		magnitude: Magnitude;
+	}[];
+};
+
+/**
+ * The plain-language summary of one network profile column: which strategy is fastest, how much slower the others
+ * are and whether the differences are statistically significant (same tests as the report, feature 004).
+ */
+export function finding(cells: readonly Cell[]): Finding | null {
+	const present = cells.filter((c): c is Cell & { box: Box } => c.box !== null);
+	if (present.length < 2) return null;
+	const fastest = present.reduce((a, b) =>
+		b.box.median < a.box.median ? b : a,
+	);
+	const rest = present.filter((c) => c !== fastest);
+	const adjusted = holm(
+		rest.map((c) => mannWhitneyU(c.values, fastest.values).p),
+	);
+	return {
+		network: fastest.network,
+		fastest,
+		kruskalP: kruskalWallis(present.map((c) => c.values)).p,
+		others: rest
+			.map((cell, i) => ({
+				cell,
+				ratio:
+					fastest.box.median === 0
+						? Number.POSITIVE_INFINITY
+						: cell.box.median / fastest.box.median,
+				pHolm: adjusted[i] as number,
+				...cliffsDelta(cell.values, fastest.values),
+			}))
+			.sort((a, b) => a.cell.box.median - b.cell.box.median),
 	};
 }
