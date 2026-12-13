@@ -22,7 +22,9 @@ starts. The database lives on a Docker volume. Stop them with `docker compose --
 `pnpm experiment <file>` does the whole series in one command:
 
 1. It measures the series in the pinned Docker environment. When the same experiment has an unfinished run, it resumes
-   that run, so after an interruption you simply run the command again.
+   that run, so after an interruption you simply run the command again. A resume is refused when the commit or the images
+   have changed: a series must be measured on identical code. In that case `--fresh` starts over and keeps the old
+   partial file as `.abandoned.jsonl`.
 2. It writes `results/<UTC stamp>-<name>.json` and the report folder `results/<UTC stamp>-<name>-report/`.
 3. It uploads the result to the local dashboard, starting the dashboard first if it is not running.
 
